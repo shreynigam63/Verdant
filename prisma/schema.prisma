@@ -1,0 +1,121 @@
+// Database structure for Verdant Villa.
+// After changing this file, create a migration with: npm run db:migrate -- --name what_changed
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Site settings: one row (id = 1) holding all text the owner can edit.
+// ---------------------------------------------------------------------------
+model SiteSettings {
+  id               Int      @id @default(1)
+  villaName        String
+  tagline          String
+  intro            String
+  address          String
+  mapsUrl          String
+  mapsQuery        String // what the embedded Google Map searches for
+  whatsappNumber   String // digits only incl. country code, e.g. 919967984948
+  phoneDisplay     String // how the number is shown, e.g. +91 99679 84948
+  email            String
+  instagramUrl     String
+  googleReviewsUrl String
+  maxGuests        Int
+  bedrooms         Int
+  amenities        String[]
+  checkInTime      String
+  checkOutTime     String
+  houseRules       String
+  seoDescription   String
+  updatedAt        DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Media (photos, uploaded videos, YouTube / Instagram embeds)
+// ---------------------------------------------------------------------------
+model Category {
+  id        Int         @id @default(autoincrement())
+  name      String
+  slug      String      @unique
+  sortOrder Int         @default(0)
+  media     MediaItem[]
+  createdAt DateTime    @default(now())
+}
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+  EMBED
+}
+
+enum EmbedProvider {
+  YOUTUBE
+  INSTAGRAM
+}
+
+model MediaItem {
+  id            Int            @id @default(autoincrement())
+  kind          MediaKind
+  // Cloudinary details (IMAGE / VIDEO)
+  publicId      String?        @unique
+  url           String // secure delivery URL (Cloudinary) or original embed URL
+  width         Int?
+  height        Int?
+  durationSec   Float?
+  // Embed details (EMBED)
+  embedProvider EmbedProvider?
+  embedId       String? // YouTube video id or Instagram shortcode
+  // Editable info
+  title         String         @default("")
+  alt           String         @default("")
+  categoryId    Int?
+  category      Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sortOrder     Int            @default(0)
+  isHero        Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+
+  @@index([kind, sortOrder])
+}
+
+// ---------------------------------------------------------------------------
+// Enquiries from the contact form
+// ---------------------------------------------------------------------------
+enum EnquiryStatus {
+  NEW
+  REPLIED
+  ARCHIVED
+}
+
+model Enquiry {
+  id             Int           @id @default(autoincrement())
+  name           String
+  phone          String
+  email          String?
+  checkIn        DateTime?     @db.Date
+  checkOut       DateTime?     @db.Date
+  guests         Int?
+  message        String        @default("")
+  sourcePage     String        @default("contact")
+  status         EnquiryStatus @default(NEW)
+  whatsappSent   Boolean       @default(false)
+  emailSent      Boolean       @default(false)
+  notifyError    String?
+  createdAt      DateTime      @default(now())
+
+  @@index([status, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Simple rate limiting (login attempts, form submissions)
+// ---------------------------------------------------------------------------
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}

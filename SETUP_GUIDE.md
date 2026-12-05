@@ -1,0 +1,247 @@
+# Verdant Villa: setup guide
+
+This guide walks you through every account and setting your website needs, one step at a time. You don't need any technical knowledge. Do the steps in order and tick them off as you go.
+
+> **Golden rule:** passwords and API keys (long secret codes) are only ever typed into **Render's "Environment" settings**.
+> Never paste them into a chat, an email, or a file in the code.
+
+---
+
+## Step 1: What you'll need
+
+| Item | What it's for | Cost |
+|---|---|---|
+| A **GitHub** account | Where the website's code is kept (the `Verdant` repository) | Free |
+| A **Cloudinary** account | Stores your photos and videos and makes them load fast | Free plan is plenty |
+| A **Resend** account | Sends you an email for every enquiry | Free (up to 3,000 emails a month) |
+| **CallMeBot** | Sends you a WhatsApp message for every enquiry | Free |
+| A **Render** account (with a card) | Runs the website and its database | About $13 a month (Starter website $7 + Basic database about $6) |
+| A **domain name** | Your web address, e.g. `verdantvilla.in` | About ₹800–1,500 a year |
+
+Set aside about **1–2 hours** for everything.
+
+---
+
+## Step 2: GitHub (where the code lives)
+
+The code is in the GitHub repository **`shreynigam63/Verdant`**. Render reads the code from there.
+
+1. Make sure you can sign in to the GitHub account that owns this repository, or ask its owner to do Step 6 with you.
+2. The finished Phase 1 code is merged into the **`main`** branch. Render publishes whatever is on `main`.
+
+---
+
+## Step 3: Cloudinary (photo and video storage)
+
+1. Go to **cloudinary.com** and click **Sign up for free**. Sign up with your email or Google account.
+2. If it asks what you'll use it for, choose anything (e.g. "Website images").
+3. Once you're in, open **Settings** (the gear icon, bottom-left) → **API Keys**. On some screens it's on the **Dashboard** home page instead.
+4. Copy these three values and keep them somewhere safe for Step 6:
+   - **Cloud name** (e.g. `dxyz123ab`) → this becomes `CLOUDINARY_CLOUD_NAME`
+   - **API Key** (a long number) → `CLOUDINARY_API_KEY`
+   - **API Secret** (click the eye icon to show it) → `CLOUDINARY_API_SECRET`
+
+**Free plan limits:**
+- Each **photo can be up to 10 MB**. The dashboard shrinks bigger photos for you automatically.
+- Each **video can be up to 100 MB**. For longer videos, compress them first, for example with the free app *HandBrake* or by exporting at 1080p from your phone. Or upload them to YouTube and paste the link instead.
+
+---
+
+## Step 4: Resend (email alerts)
+
+1. Go to **resend.com** and sign up **using `aksharakhare.career@gmail.com`**. This matters: until you verify your own domain (optional, see below), Resend only lets the website email the address you signed up with.
+2. Confirm your email address when Resend sends you a link.
+3. In Resend, open **API Keys** → **Create API Key**.
+   - **Name:** `Verdant website`
+   - **Permission:** *Sending access*
+4. Copy the key. It starts with `re_` and is only shown once. This becomes `RESEND_API_KEY`.
+5. For Step 6:
+   - `NOTIFY_EMAIL_TO` = `aksharakhare.career@gmail.com`
+   - `EMAIL_FROM` = leave it as `Verdant Villa <onboarding@resend.dev>`
+
+**Optional, after you buy your domain:** in Resend, open **Domains** → **Add Domain** and follow the steps (you add a few DNS records at your domain provider). Then change `EMAIL_FROM` in Render to something like `Verdant Villa <alerts@verdantvilla.in>`, and you can send to any address.
+
+> Check your **Spam** folder for the first alert. If it's there, mark it as *Not spam*.
+
+---
+
+## Step 5: CallMeBot (WhatsApp alerts)
+
+CallMeBot is a free service that sends a WhatsApp message to **your own number**.
+
+- **Good to know:** it's unofficial and free, so a message can occasionally be delayed. That's why every enquiry is **also emailed to you and always saved in your dashboard**.
+- **Upgrade later:** you can switch to Meta's official WhatsApp API whenever you like.
+
+1. On your phone, open the CallMeBot WhatsApp page: **callmebot.com → "Free WhatsApp API"** (search "CallMeBot WhatsApp API" if you can't find it).
+2. Follow the instructions there. In short:
+   1. Save CallMeBot's phone number (shown on that page) in your contacts.
+   2. From **your WhatsApp (9967984948)**, send it the exact activation message the page tells you to send (something like *"I allow callmebot to send me messages"*).
+3. Within a couple of minutes you'll get a WhatsApp reply with your **API key** (a number like `1234567`).
+4. For Step 6:
+   - `CALLMEBOT_PHONE` = `+919967984948`
+   - `CALLMEBOT_API_KEY` = the number you received
+
+If no reply arrives within a few minutes, wait an hour and send the activation message again. The page sometimes changes its number, so always copy the number shown there.
+
+---
+
+## Step 6: Render (put the website online)
+
+1. Go to **render.com** and sign up. Choose **Sign up with GitHub** and use the account from Step 2.
+2. Add a payment card: **Account settings → Billing**.
+3. Click **New +** → **Blueprint**.
+4. Connect GitHub if asked, and choose the **`Verdant`** repository (branch **`main`**).
+5. Render reads the `render.yaml` file and shows what it will create:
+   - **verdant-db**: the database
+   - **verdant-villa**: the website
+6. Render asks you to fill in these values. Paste them in carefully:
+
+   | Setting | What to type |
+   |---|---|
+   | `SITE_URL` | For now: `https://verdant-villa.onrender.com` (you'll change it after Step 7) |
+   | `ADMIN_EMAIL` | The email you'll log in to the dashboard with |
+   | `ADMIN_PASSWORD` | A **long** password (12+ characters, e.g. three random words and a number). Don't reuse another password. |
+   | `CLOUDINARY_CLOUD_NAME` | From Step 3 |
+   | `CLOUDINARY_API_KEY` | From Step 3 |
+   | `CLOUDINARY_API_SECRET` | From Step 3 |
+   | `RESEND_API_KEY` | From Step 4 |
+   | `NOTIFY_EMAIL_TO` | `aksharakhare.career@gmail.com` |
+   | `CALLMEBOT_PHONE` | `+919967984948` |
+   | `CALLMEBOT_API_KEY` | From Step 5 |
+
+7. Click **Apply** (or **Create**). The first setup takes about **5–10 minutes**. You can watch the progress in the **Logs** tab.
+8. When the website shows **Live**, open its address (shown at the top of the service page, ending in `.onrender.com`).
+   - If the name `verdant-villa` was taken, Render adds some letters to it.
+   - In that case, update `SITE_URL` to match: **verdant-villa → Environment → edit → Save changes**.
+9. Go to **your-address/admin** and log in with your `ADMIN_EMAIL` and `ADMIN_PASSWORD`. 🎉
+
+> Render created two things you never need to type: `DATABASE_URL` (links the website to the database) and `SESSION_SECRET` (keeps your login secure).
+
+---
+
+## Step 7: Your own domain name
+
+1. Buy a domain from a registrar such as **GoDaddy, Hostinger, Namecheap or BigRock**. Good choices: `verdantvilla.in`, `verdantvilla.com` or `verdantvillakarjat.com`.
+   - You don't need their hosting, email or website-builder add-ons.
+2. In Render, open **verdant-villa → Settings → Custom Domains → Add Custom Domain**.
+   - Add `verdantvilla.in`.
+   - Also add `www.verdantvilla.in`.
+3. Render shows you exactly which **DNS records** to create. Usually that's:
+   - a **CNAME** record for `www` pointing to your `.onrender.com` address
+   - an **A** record (or ALIAS) for the main domain.
+4. Log in to your domain registrar, open **DNS settings / Manage DNS**, and add those records exactly as Render shows them. Delete any old "parked" A records for `@` if Render asks you to.
+5. Back in Render, click **Verify**. Changes can take from a few minutes to a few hours. Render adds the padlock (HTTPS) for free.
+6. Update `SITE_URL` in **Environment** to `https://verdantvilla.in` (no slash at the end) and save. The site redeploys automatically.
+7. Put the new address in your **Instagram bio** and on your **Google Business Profile**.
+
+---
+
+## Step 8: First things to do in your dashboard
+
+1. **Overview:** check that every item in the *Setup checklist* has a green tick. Then click **Send me a test alert**. You should get a WhatsApp message and an email within a minute.
+2. **Photos & videos:**
+   - **Upload photos:** choose a category (Rooms, Pool, Glass Room, Garden, Views), then drag your photos in. You can pick many at once.
+   - For each photo, type a short **description** (e.g. "Infinity pool facing the mountains at sunset"). This helps Google and visually-impaired visitors.
+   - Tap **★ Use as hero** on your single best photo (or a short video). It fills the whole Home page.
+   - Drag the **⠿** handle to change the order.
+   - **Videos tab:** upload a video, or paste a YouTube / Instagram Reel link.
+3. **Site settings:** check the text. In particular:
+   - fill in **check-in/check-out times** and **house rules** (they're hidden until you do)
+   - make sure the amenities list is complete.
+4. **Enquiries:** every message from the website appears here, with buttons to WhatsApp, call or email the guest back. Mark each one *Replied* or *Archived* to keep the list tidy.
+
+---
+
+## Step 9: Backups and how to restore
+
+**What happens automatically:** your paid Render database is backed up continuously. Render can restore it to **any moment in the past few days**; how many days depends on your Render workspace plan. This is called *point-in-time recovery*.
+
+Photos and videos are stored in Cloudinary, not in the database, so they're safe even if the database is restored.
+
+**Extra safety (recommended once a month):**
+1. In Render, open **verdant-db → Recovery** (sometimes called **Backups**).
+2. Click **Create export**. When it's ready, **download** the file and save it to Google Drive.
+
+**How to restore** (only needed if something went badly wrong, for example data was deleted by mistake):
+1. Open **verdant-db → Recovery** in Render.
+2. Choose **Point-in-time recovery**. Pick a date and time **just before** the problem happened, and confirm.
+3. Render creates a **new database** with the data from that moment. Your current database is not touched.
+4. Open the new database and copy its **Internal Database URL**.
+5. Open **verdant-villa → Environment**, edit `DATABASE_URL`, paste the new URL, and click **Save changes**. The website restarts using the restored data.
+6. Check the website and dashboard. Once you're happy, you can delete the old database in Render to stop paying for it.
+
+**To restore from a downloaded export file:** this needs a technical helper. Give them the file and this sentence: *"Restore this Render Postgres export into a new Render Postgres database with `pg_restore`, then point the web service's DATABASE_URL at it."*
+
+Render's buttons are sometimes renamed. If something looks different, their help page *"Postgres backups / recovery"* has the current steps.
+
+---
+
+## Step 10: Everyday changes
+
+- **Change the dashboard password:**
+  1. In Render, open **verdant-villa → Environment** and edit `ADMIN_PASSWORD`.
+  2. Click **Save changes**. The site restarts in about a minute.
+  3. Log in with the new password.
+- **Change text, phone numbers or amenities:** use **Site settings** in the dashboard. No code needed.
+- **Turn off WhatsApp alerts:** add a setting `WHATSAPP_PROVIDER` with the value `none` in Render's Environment tab.
+
+---
+
+## Step 11: Get ready for later phases (start these early)
+
+Some approvals take time, so it's worth starting now.
+
+### Google Business Profile API (for showing reviews, Phase 4)
+Google asks businesses to **apply** for access. Approval can take **days to a few weeks**.
+1. Go to **console.cloud.google.com** and sign in with the Google account that **owns** your Business Profile.
+2. Create a project called `Verdant Villa Website`. Note the **Project number** (shown on the project's home page).
+3. Search for **"Google Business Profile API access request"**. It's a form on Google's developer site, linked from the *Business Profile APIs → Prerequisites* page. Fill it in with:
+   - your project number
+   - the email of your Business Profile owner account
+   - your website address.
+4. Make sure your Business Profile is **verified** and lists your website. Google may reject applications for profiles that are new or unverified.
+5. Google emails you when access is approved. In Phase 4 I'll add the remaining steps (creating the "OAuth" keys) here.
+
+### Meta / Instagram (for showing your posts, Phase 4)
+1. Your Instagram (@verdant_villa_13) is already a Professional account. ✅
+2. Go to **developers.facebook.com** and click **Get started** to register as a developer with your Facebook login. It's free.
+3. Make sure **two-step verification** is switched on for your Facebook account; Meta requires it.
+4. The rest (creating the app and the `INSTAGRAM_APP_ID` / `INSTAGRAM_APP_SECRET` keys) will be added here in Phase 4.
+
+---
+
+## All settings at a glance
+
+| Setting | Phase | Where it comes from | Required? |
+|---|---|---|---|
+| `DATABASE_URL` | 1 | Render (automatic) | Yes |
+| `SESSION_SECRET` | 1 | Render (automatic) | Yes |
+| `SITE_URL` | 1 | Your web address, e.g. `https://verdantvilla.in` | Yes |
+| `ADMIN_EMAIL` | 1 | You choose | Yes |
+| `ADMIN_PASSWORD` | 1 | You choose (12+ characters) | Yes |
+| `CLOUDINARY_CLOUD_NAME` | 1 | Cloudinary → Settings → API Keys | Yes, for uploads |
+| `CLOUDINARY_API_KEY` | 1 | Cloudinary | Yes, for uploads |
+| `CLOUDINARY_API_SECRET` | 1 | Cloudinary | Yes, for uploads |
+| `RESEND_API_KEY` | 1 | Resend → API Keys | For email alerts |
+| `NOTIFY_EMAIL_TO` | 1 | Your email | For email alerts |
+| `EMAIL_FROM` | 1 | `Verdant Villa <onboarding@resend.dev>` until your domain is verified in Resend | For email alerts |
+| `CALLMEBOT_PHONE` | 1 | `+919967984948` | For WhatsApp alerts |
+| `CALLMEBOT_API_KEY` | 1 | CallMeBot's WhatsApp reply | For WhatsApp alerts |
+| `WHATSAPP_PROVIDER` | 1 | `callmebot` (default) or `none` | Optional |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | 4 | Google Cloud (steps added in Phase 4) | Later |
+| `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` | 4 | Meta for Developers (steps added in Phase 4) | Later |
+| `META_PIXEL_ID`, `GA_MEASUREMENT_ID`, `GOOGLE_ADS_ID`, `GOOGLE_ADS_CONVERSION_LABEL` | 5 | Meta Events Manager / Google Analytics / Google Ads | Optional |
+
+---
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| "Login isn't set up yet" | `ADMIN_EMAIL` or `ADMIN_PASSWORD` is missing in Render → Environment. |
+| "Too many attempts" on login | Wait 15 minutes; this protects your dashboard from guessing. |
+| Photo upload fails | Check the three `CLOUDINARY_*` settings for typos or extra spaces. Videos must be under 100 MB. |
+| No WhatsApp alert | On the **Overview** page, click **Send me a test alert** and read the message it shows. Usually the CallMeBot API key is wrong, or the activation message needs sending again. |
+| No email alert | Check your Spam folder. Make sure you signed up to Resend with the same email as `NOTIFY_EMAIL_TO`. |
+| Site shows an error after a change in Render | Open **verdant-villa → Logs**: the newest red lines say what's wrong. Undo your last change, or send the error text to your developer. |
+| Domain not working | DNS changes can take a few hours. In Render → Custom Domains, check that it says *Verified*. |
