@@ -19,11 +19,15 @@ This is the public website and private owner dashboard for **Verdant Villa**, a 
 
 ## Project layout
 ```
-src/app/(site)/        public pages: home, gallery, videos, contact, privacy
+src/app/(site)/        public pages: home, gallery, videos, availability (+ booking request action), contact, privacy
 src/app/admin/login    login page
-src/app/admin/(dash)/  dashboard pages: overview, media, enquiries, settings
+src/app/admin/(dash)/  dashboard pages: overview, bookings, calendar, pricing, enquiries, media, settings
 src/app/admin/actions/ server actions; each one calls requireAdmin() first
 src/app/api/health     Render health check
+src/app/api/calendar/[file]  private .ics feed for Airbnb (/api/calendar/<icalExportToken>.ics, DIRECT blocks only)
+src/lib/pricing/       pure, browser-safe: dates.ts (YYYY-MM-DD strings, IST), engine.ts (night rates, quote), format.ts (₹)
+src/lib/calendar/      ical.ts (parse/build), airbnb-map.ts (events → blocks), airbnb-sync.ts (fetch + replace, server-only)
+src/lib/booking.ts     server loaders: getBookingSettings, getPricingConfig, getBusyNights, findClash
 src/components/site/   public UI     src/components/admin/  dashboard UI
 src/lib/               db, env, auth, settings, media queries, cloudinary, notify, validation
 prisma/schema.prisma   database tables     prisma/seed.ts  first-run data (safe to re-run)
@@ -38,6 +42,9 @@ src/lib/defaults.ts    starting villa details and categories (used by the seed o
 - **Menu items** for optional sections appear only when content exists (see `src/app/(site)/layout.tsx`).
 - **Forms** use server actions and `useActionState`. On error, return the submitted `values` and use them as `defaultValue`, because React 19 resets forms after an action.
 - **Starter photos:** the seed calls `importStarterPhotos()` on every deploy. Each photo is imported once and remembered in `AppState` (`starterPhoto:<publicId>`), so photos the owner deletes never return. If Cloudinary isn't configured, the importer skips and retries on the next deploy, and it never fails the deploy. To add a photo, drop a lowercase-dashed file into `prisma/starter-photos/` and add a manifest line. `tests/starter-photos.test.ts` checks the manifest.
+- **Dates in the booking code** are `YYYY-MM-DD` strings (`src/lib/pricing/dates.ts`); Postgres columns are `@db.Date`; convert with `fromISO`/`toISO`. "Today" is always `todayIST()`. A block's `endDate` is the check-out day (not a night).
+- **Prices:** `src/lib/pricing/engine.ts` is the single source of truth (special date → season → weekday/weekend; Fri+Sat nights are weekend; min stay comes from the check-in night). The browser runs the same `quote()` for instant prices; server actions re-run it before saving. Seasons must not overlap. Price 0 = not set; the Availability page and menu item appear only when `pricesReady()`.
+- **Airbnb sync has no cron job:** `syncAirbnbIfStale()` runs when the Availability page renders (in `after()`), before a booking request is accepted, when the dashboard calendar opens, and when Airbnb fetches our feed. A conditional update on `airbnbSyncedAt` stops concurrent syncs. Each sync replaces all `AIRBNB` blocks. "Not available" events that exactly match a `DIRECT` block are skipped (Airbnb echoing our feed back).
 - **Secrets** come from environment variables only (`src/lib/env.ts`). Add every new one to `.env.example`, `render.yaml` (`sync: false`) and SETUP_GUIDE.md.
 - Wherever the owner reads text, keep the wording simple and non-technical.
 
@@ -54,7 +61,7 @@ npm run dev                   # http://localhost:3000, dashboard at /admin
 
 ## Roadmap (phases)
 1. ✅ Design, public pages, gallery, videos, media manager, owner login, enquiry alerts, Render deploy
-2. Availability calendar, booking requests, Airbnb iCal sync (two-way), weekday/weekend + seasonal + date pricing (Fri and Sat nights count as the weekend)
+2. ✅ Availability calendar, booking requests, Airbnb iCal sync (two-way), weekday/weekend + seasonal + date pricing, extra guest charge, cleaning fee, refundable deposit (Fri and Sat nights count as the weekend)
 3. Campaigns/offers, promo codes, dynamic pricing rules with a preview
 4. Google Business Profile reviews and Instagram posts with approval queues (Render cron job)
 5. Marketing attribution (UTM/gclid/fbclid), spend tracking, UTM link builder, consent-gated Meta Pixel / GA4 / Google Ads

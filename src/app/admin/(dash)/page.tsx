@@ -4,16 +4,21 @@ import { integrationStatus } from "@/lib/env";
 import { formatDateIN } from "@/lib/whatsapp-link";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { TestNotifyButton } from "@/components/admin/TestNotifyButton";
+import { getBookingSettings } from "@/lib/booking";
+import { pricesReady } from "@/lib/pricing/engine";
+import { fromISO, todayIST } from "@/lib/pricing/dates";
 
 export const metadata = { title: "Overview" };
 
 export default async function Overview() {
-  const [photos, videos, newEnq, totalEnq, recent] = await Promise.all([
+  const today = fromISO(todayIST());
+  const [photos, newEnq, newRequests, upcomingStays, recent, booking] = await Promise.all([
     db.mediaItem.count({ where: { kind: "IMAGE" } }),
-    db.mediaItem.count({ where: { kind: { in: ["VIDEO", "EMBED"] } } }),
     db.enquiry.count({ where: { status: "NEW" } }),
-    db.enquiry.count(),
+    db.bookingRequest.count({ where: { status: "NEW" } }),
+    db.calendarBlock.count({ where: { kind: "BOOKED", endDate: { gt: today } } }),
     db.enquiry.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
+    getBookingSettings(),
   ]);
   const st = integrationStatus();
 
@@ -23,6 +28,8 @@ export default async function Overview() {
     { ok: st.whatsapp, label: "WhatsApp alerts (CallMeBot) set up" },
     { ok: st.email, label: "Email alerts (Resend) set up" },
     { ok: photos > 0, label: "At least one photo uploaded" },
+    { ok: pricesReady(booking), label: "Prices set (Availability page is live)", href: "/admin/pricing" },
+    { ok: !!booking.airbnbIcalUrl && !booking.airbnbSyncError, label: "Airbnb calendar connected", href: "/admin/calendar" },
   ];
 
   return (
@@ -30,10 +37,10 @@ export default async function Overview() {
       <PageTitle title="Welcome back">Here&apos;s what&apos;s happening at Verdant Villa.</PageTitle>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label="New booking requests" value={newRequests} href="/admin/bookings" highlight={newRequests > 0} />
         <Stat label="New enquiries" value={newEnq} href="/admin/enquiries" highlight={newEnq > 0} />
-        <Stat label="All enquiries" value={totalEnq} href="/admin/enquiries" />
+        <Stat label="Upcoming stays" value={upcomingStays} href="/admin/calendar" />
         <Stat label="Photos" value={photos} href="/admin/media" />
-        <Stat label="Videos" value={videos} href="/admin/media" />
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
@@ -45,7 +52,11 @@ export default async function Overview() {
                 <span className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${c.ok ? "bg-leaf-500 text-white" : "bg-cream-200 text-pebble-600"}`}>
                   {c.ok ? "✓" : "–"}
                 </span>
-                <span className={c.ok ? "text-forest-900" : "text-pebble-600"}>{c.label}</span>
+                {"href" in c && c.href && !c.ok ? (
+                  <Link href={c.href} className="text-pebble-600 underline hover:text-forest-900">{c.label}</Link>
+                ) : (
+                  <span className={c.ok ? "text-forest-900" : "text-pebble-600"}>{c.label}</span>
+                )}
               </li>
             ))}
           </ul>

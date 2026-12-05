@@ -111,7 +111,7 @@ export function EnquiryForm({ villaName, whatsappNumber, maxGuests }: { villaNam
   );
 }
 
-function Field({ label, name, error, children, className = "" }: { label: string; name: string; error?: string; children: React.ReactNode; className?: string }) {
+export function Field({ label, name, error, children, className = "" }: { label: string; name: string; error?: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={className}>
       <label htmlFor={name} className="label">

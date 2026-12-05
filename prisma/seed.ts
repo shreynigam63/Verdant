@@ -15,6 +15,13 @@ async function main() {
     update: {},
   });
 
+  // Prices start empty (0 = not set); the owner fills them in on the dashboard's Pricing page.
+  await db.bookingSettings.upsert({
+    where: { id: 1 },
+    create: { id: 1, baseGuests: DEFAULT_SETTINGS.maxGuests },
+    update: {},
+  });
+
   if ((await db.category.count()) === 0) {
     await db.category.createMany({
       data: DEFAULT_CATEGORIES.map((c, i) => ({ ...c, sortOrder: i })),

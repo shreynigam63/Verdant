@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/env";
 import { hasVideos } from "@/lib/media";
+import { availabilityEnabled } from "@/lib/booking";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
   const pages = ["", "/gallery", "/contact", "/privacy"];
+  if (await availabilityEnabled()) pages.splice(2, 0, "/availability");
   if (await hasVideos()) pages.push("/videos");
   return pages.map((p) => ({
     url: `${base}${p}`,

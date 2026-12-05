@@ -128,3 +128,108 @@ model AppState {
   value     String
   updatedAt DateTime @updatedAt
 }
+
+// ---------------------------------------------------------------------------
+// Phase 2: prices, calendar and booking requests
+// ---------------------------------------------------------------------------
+
+// One row (id = 1): base prices, extra charges and the Airbnb calendar link.
+// A price of 0 means "not set yet" (the Availability page stays hidden).
+model BookingSettings {
+  id                  Int       @id @default(1)
+  weekdayPrice        Int       @default(0) // ₹ per night, Sunday–Thursday nights
+  weekendPrice        Int       @default(0) // ₹ per night, Friday and Saturday nights
+  minNights           Int       @default(1)
+  baseGuests          Int       @default(12) // guests included in the nightly price
+  extraGuestPrice     Int       @default(0) // ₹ per extra guest per night
+  cleaningFee         Int       @default(0) // ₹ once per stay
+  securityDeposit     Int       @default(0) // ₹ refundable, not part of the total
+  bookingWindowMonths Int       @default(12) // how far ahead guests can book
+  airbnbIcalUrl       String    @default("")
+  airbnbSyncedAt      DateTime? // when the last sync started
+  airbnbSyncOkAt      DateTime? // when the last sync succeeded
+  airbnbSyncError     String?
+  airbnbEventCount    Int       @default(0)
+  icalExportToken     String    @default(uuid()) // secret part of the calendar link given to Airbnb
+  updatedAt           DateTime  @updatedAt
+}
+
+// A date range with its own prices (e.g. Monsoon, Peak season).
+model Season {
+  id           Int      @id @default(autoincrement())
+  name         String
+  startDate    DateTime @db.Date // first night
+  endDate      DateTime @db.Date // last night (inclusive)
+  weekdayPrice Int
+  weekendPrice Int
+  minNights    Int?
+  createdAt    DateTime @default(now())
+
+  @@index([startDate, endDate])
+}
+
+// A price for one specific night (e.g. 31 December). Beats seasons and base prices.
+model DatePrice {
+  date      DateTime @id @db.Date
+  price     Int
+  minNights Int?
+  label     String   @default("")
+}
+
+enum BlockSource {
+  DIRECT // added by the owner, or a confirmed booking request
+  AIRBNB // copied from the Airbnb calendar (read-only here)
+}
+
+enum BlockKind {
+  BOOKED
+  BLOCKED
+}
+
+// Nights that are not available. startDate = first night, endDate = check-out day (not a night).
+model CalendarBlock {
+  id               Int             @id @default(autoincrement())
+  source           BlockSource
+  kind             BlockKind
+  startDate        DateTime        @db.Date
+  endDate          DateTime        @db.Date
+  guestName        String          @default("")
+  note             String          @default("")
+  externalUid      String? // Airbnb's id for the event
+  bookingRequestId Int?            @unique
+  bookingRequest   BookingRequest? @relation(fields: [bookingRequestId], references: [id], onDelete: SetNull)
+  createdAt        DateTime        @default(now())
+
+  @@unique([source, externalUid])
+  @@index([startDate, endDate])
+}
+
+enum BookingStatus {
+  NEW
+  CONFIRMED
+  DECLINED
+  CANCELLED
+}
+
+// A guest's request from the Availability page, with the price quote they saw.
+model BookingRequest {
+  id           Int            @id @default(autoincrement())
+  name         String
+  phone        String
+  email        String?
+  checkIn      DateTime       @db.Date
+  checkOut     DateTime       @db.Date
+  guests       Int
+  message      String         @default("")
+  total        Int // ₹, what the guest was quoted
+  quote        Json // the full breakdown shown to the guest
+  status       BookingStatus  @default(NEW)
+  whatsappSent Boolean        @default(false)
+  emailSent    Boolean        @default(false)
+  notifyError  String?
+  block        CalendarBlock?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([status, createdAt])
+}
