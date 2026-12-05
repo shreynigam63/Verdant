@@ -2,11 +2,40 @@
   "_help": "Photos loaded into the gallery automatically on first deploy (see prisma/import-starter-photos.ts). Order here = order on the website. Exactly one photo may have isHero: true.",
   "photos": [
     {
-      "file": "garden-lawn-seating.webp",
-      "category": "garden",
-      "title": "Garden seating",
-      "alt": "Private lawn beside the villa with outdoor table and chairs, palms and flowering plants",
-      "isHero": true
+      "file": "pool-infinity-mountain-view.webp",
+      "category": "pool",
+      "title": "Infinity pool with mountain views",
+      "alt": "Infinity pool with a glass edge looking out over green mountains, paddy fields and forest near Karjat"
+    },
+    {
+      "file": "glass-room-hills-pool.webp",
+      "category": "glass-room",
+      "title": "Glass room facing the hills",
+      "alt": "Bedroom inside the glass room with a glass roof, floor-to-ceiling windows, green hills and the infinity pool beside it"
+    },
+    {
+      "file": "glass-room-pool-side.webp",
+      "category": "glass-room",
+      "title": "Glass room beside the pool",
+      "alt": "Glass room bedroom under a glass roof, with sliding doors opening onto the infinity pool deck"
+    },
+    {
+      "file": "glass-room-from-outside.webp",
+      "category": "glass-room",
+      "title": "Glass room from the outside",
+      "alt": "View into the glass room from outside, with the bed, the pool edge and rolling green hills"
+    },
+    {
+      "file": "bedroom-balcony-hills.webp",
+      "category": "rooms",
+      "title": "Bedroom with balcony and hill view",
+      "alt": "Air-conditioned bedroom with a king bed, gold floral art and a balcony looking out on green hills"
+    },
+    {
+      "file": "bedroom-dressing-table.webp",
+      "category": "rooms",
+      "title": "Bedroom with dressing table",
+      "alt": "Bright bedroom with a king bed, dressing table with mirror and an attached bathroom door"
     },
     {
       "file": "bedroom-hill-view.webp",
@@ -15,16 +44,95 @@
       "alt": "Air-conditioned bedroom with a king bed and floor-to-ceiling windows looking out on green hills"
     },
     {
+      "file": "bedroom-garden-view.webp",
+      "category": "rooms",
+      "title": "Bedroom with a balcony",
+      "alt": "Bedroom with a king bed, wooden slat wall, gold floral art and a balcony overlooking trees and fields"
+    },
+    {
+      "file": "living-room-garden-view.webp",
+      "category": "living-dining",
+      "title": "Living room opening onto the lawn",
+      "alt": "Air-conditioned living room with a sofa, TV and speaker, and glass doors opening onto the garden lawn"
+    },
+    {
+      "file": "dining-area-staircase.webp",
+      "category": "living-dining",
+      "title": "Dining area",
+      "alt": "Dining table for the family beside the staircase, with large windows and a ceiling fan"
+    },
+    {
+      "file": "staircase-chandelier-sunset.webp",
+      "category": "living-dining",
+      "title": "Staircase chandelier at sunset",
+      "alt": "Double-height stairwell with a cascading golden chandelier and a sunset view over the hills"
+    },
+    {
+      "file": "kitchen-tea-station.webp",
+      "category": "kitchen",
+      "title": "Kitchen with a garden view",
+      "alt": "Kitchen counter with an induction cooktop, microwave, kettle, tea and coffee, and a water dispenser, looking onto the lawn"
+    },
+    {
+      "file": "front-garden-lawn.webp",
+      "category": "garden",
+      "title": "Front garden",
+      "alt": "Lush front lawn with palms, flowering plants and hedges along the villa wall"
+    },
+    {
+      "file": "garden-lawn-seating.webp",
+      "category": "garden",
+      "title": "Garden seating",
+      "alt": "Private lawn beside the villa with outdoor table and chairs, palms and flowering plants"
+    },
+    {
       "file": "garden-lawn-mango-tree.webp",
       "category": "garden",
       "title": "Under the mango tree",
       "alt": "Green lawn with a mango tree, flower beds along the wall and outdoor seating"
     },
     {
-      "file": "bedroom-garden-view.webp",
-      "category": "rooms",
-      "title": "Bedroom with a balcony",
-      "alt": "Bedroom with a king bed, wooden slat wall, gold floral art and a balcony overlooking trees and fields"
+      "file": "bathroom-marble-shower.webp",
+      "category": "bathrooms",
+      "title": "Marble bathroom",
+      "alt": "Modern bathroom with marble-look walls, a glass shower area, washbasin and wall-hung toilet"
+    },
+    {
+      "file": "bathroom-glass-shower.webp",
+      "category": "bathrooms",
+      "title": "Bathroom with glass shower",
+      "alt": "Bathroom with a glass shower partition, water heater and toiletry dispensers"
+    },
+    {
+      "file": "bathroom-with-window.webp",
+      "category": "bathrooms",
+      "title": "Bright bathroom",
+      "alt": "Bathroom with a window, glass shower, towel rack and washbasin on a marble counter"
+    },
+    {
+      "file": "villa-front-gate.webp",
+      "category": "exterior",
+      "title": "Welcome to Verdant Villa",
+      "alt": "Front of Verdant Villa with its glass facade, balcony and black front gate on a sunny day",
+      "isHero": true
+    },
+    {
+      "file": "villa-glass-facade-lawn.webp",
+      "category": "exterior",
+      "title": "Villa and lawn",
+      "alt": "Modern villa with a reflective glass facade and rooftop pergola, seen across the green lawn"
+    },
+    {
+      "file": "celeste-villas-entrance.webp",
+      "category": "exterior",
+      "title": "Celeste Villas entrance",
+      "alt": "Gated entrance of Celeste Villas, Kashele, lined with palms and colourful plants"
+    },
+    {
+      "file": "games-and-badminton.webp",
+      "category": "amenities",
+      "title": "Games for everyone",
+      "alt": "Board games including chess, Jenga and UNO, plus badminton rackets and shuttlecocks for guests"
     }
   ]
 }

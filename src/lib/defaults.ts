@@ -25,7 +25,7 @@ export const DEFAULT_SETTINGS = {
     "High-speed Wi-Fi",
     "Air-conditioned bedrooms",
     "Living room with TV and Bluetooth speaker",
-    "Pantry with microwave, kettle and induction cooktop",
+    "Kitchen with microwave, kettle and induction cooktop",
     "Board games and badminton",
     "3 bedrooms, sleeps up to 12 guests",
   ],
@@ -37,13 +37,14 @@ export const DEFAULT_SETTINGS = {
 };
 
 export const DEFAULT_CATEGORIES = [
-  { name: "Rooms", slug: "rooms" },
   { name: "Pool", slug: "pool" },
   { name: "Glass Room", slug: "glass-room" },
-  { name: "Garden", slug: "garden" },
-  { name: "Views", slug: "views" },
+  { name: "Rooms", slug: "rooms" },
   { name: "Living & Dining", slug: "living-dining" },
+  { name: "Kitchen", slug: "kitchen" },
+  { name: "Garden", slug: "garden" },
   { name: "Bathrooms", slug: "bathrooms" },
   { name: "Exterior", slug: "exterior" },
+  { name: "Views", slug: "views" },
   { name: "Amenities", slug: "amenities" },
 ];
