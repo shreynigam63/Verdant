@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Hero } from "@/components/site/Hero";
+import { availabilityEnabled } from "@/lib/booking";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import {
@@ -41,7 +42,7 @@ const HIGHLIGHTS = [
 
 export default async function HomePage() {
   const [s, hero, images] = await Promise.all([getSettings(), getHero(), getImages()]);
-  const bookHref = "/contact#enquire";
+  const bookHref = (await availabilityEnabled()) ? "/availability" : "/contact#enquire";
   const bySlug = (slug: string) => images.find((i) => i.category?.slug === slug);
   const preview = images.filter((i) => i.id !== hero?.id).slice(0, 6);
 

@@ -57,9 +57,10 @@ The code is in the GitHub repository **`shreynigam63/Verdant`**. Render reads th
    - **Name:** `Verdant website`
    - **Permission:** *Sending access*
 4. Copy the key. It starts with `re_` and is only shown once. This becomes `RESEND_API_KEY`.
-5. For Step 6:
-   - `NOTIFY_EMAIL_TO` = `aksharakhare.career@gmail.com`
-   - `EMAIL_FROM` = leave it as `Verdant Villa <onboarding@resend.dev>`
+5. **A note for later (nothing to click in Resend).** Save your `re_…` key and the email `aksharakhare.career@gmail.com` somewhere safe, such as your phone's notes app. In Step 6, Render shows a list of empty boxes, one for each setting:
+   - **`RESEND_API_KEY`**: paste your `re_…` key.
+   - **`NOTIFY_EMAIL_TO`**: type `aksharakhare.career@gmail.com`. This is the inbox where enquiry alerts arrive. It must be the same email you signed up to Resend with, or the alerts won't be sent.
+   - **`EMAIL_FROM`**: you won't see a box for this, and that's correct. It's the sender name on the alert emails, already set to `Verdant Villa <onboarding@resend.dev>`, so there's nothing to type.
 
 **Optional, after you buy your domain:** in Resend, open **Domains** → **Add Domain** and follow the steps (you add a few DNS records at your domain provider). Then change `EMAIL_FROM` in Render to something like `Verdant Villa <alerts@verdantvilla.in>`, and you can send to any address.
 
@@ -134,6 +135,7 @@ If no reply arrives within a few minutes, wait an hour and send the activation m
 4. Log in to your domain registrar, open **DNS settings / Manage DNS**, and add those records exactly as Render shows them. Delete any old "parked" A records for `@` if Render asks you to.
 5. Back in Render, click **Verify**. Changes can take from a few minutes to a few hours. Render adds the padlock (HTTPS) for free.
 6. Update `SITE_URL` in **Environment** to `https://verdantvilla.in` (no slash at the end) and save. The site redeploys automatically.
+   - If you've connected Airbnb, copy the new calendar link from dashboard → **Calendar** and replace the old one in Airbnb.
 7. Put the new address in your **Instagram bio** and on your **Google Business Profile**.
 
 ---
@@ -151,6 +153,51 @@ If no reply arrives within a few minutes, wait an hour and send the activation m
    - fill in **check-in/check-out times** and **house rules** (they're hidden until you do)
    - make sure the amenities list is complete.
 4. **Enquiries:** every message from the website appears here, with buttons to WhatsApp, call or email the guest back. Mark each one *Replied* or *Archived* to keep the list tidy.
+
+### Prices, bookings and the Airbnb calendar
+
+**1. Set your prices** (dashboard → **Prices**):
+- **Standard prices:** fill in these, then tap **Save prices**:
+  - **Weekday night**: Sunday to Thursday nights.
+  - **Weekend night**: Friday and Saturday nights.
+  - **Minimum stay**.
+  - **Guests included in the price**, plus the **extra guest charge** for each guest above that, per night.
+  - **Cleaning fee**: once per stay.
+  - **Security deposit**: refundable. Guests see it separately, and it isn't added to the total.
+
+  Your **Availability & Prices** page appears on the website as soon as both night prices are saved. The *Book your stay* buttons then lead there.
+- **Seasons** (optional): a date range with its own weekday and weekend prices, e.g. *Monsoon* or *Diwali week*. Seasons can't overlap.
+- **Special dates** (optional): a price for particular nights, e.g. New Year's Eve. Fill in *Until night* to give several nights the same price at once.
+- **Which price wins:** special date → season → standard price.
+- **Check before you rely on it:** use **Price preview** to see every night's price. Use **Test a stay** to see exactly what a guest would pay.
+
+**2. Connect Airbnb** (dashboard → **Calendar**, bottom of the page). Do both parts once:
+- **Airbnb → your website:**
+  1. On a computer, open **airbnb.co.in**, then **Calendar**, then choose Verdant Villa.
+  2. Open **Availability → Connect calendars** (sometimes called *Sync calendars*), then **Connect to another website**.
+  3. Copy the **Airbnb calendar link** shown there.
+  4. Paste it into **Airbnb → your website** in the dashboard and tap **Save & sync**. Your Airbnb bookings appear on the calendar in brown.
+- **Your website → Airbnb:**
+  1. In the dashboard, tap **Copy link** under **Your website → Airbnb**.
+  2. In Airbnb, on the same *Connect to another website* screen, paste it into the calendar address box.
+  3. Name it `Verdant website` and save.
+
+  Airbnb then blocks the dates you book or block on your website.
+
+**Good to know:**
+- **How often each side updates:**
+  - Airbnb re-reads your website's calendar only **every few hours**. A guest could book the same dates on Airbnb in that gap, so the calendar warns you about any **double booking** in red.
+  - Your website re-checks Airbnb by itself whenever someone opens the Availability page, sends a booking request, or you open the Calendar. You can also tap **Sync now**.
+- **If you change your web address** (Step 7), the *Your website → Airbnb* link changes too. Copy it again and replace the old one in Airbnb.
+
+**3. Day to day:**
+- **Booking requests:** guests pick dates on the Availability page, see the price and send a request. **No payment is taken online.**
+  - You get a WhatsApp message and an email, and the request appears under **Booking requests**.
+  - Call or WhatsApp the guest, agree payment, then tap **Confirm booking**. The dates are blocked on your website at once, and on Airbnb at its next check.
+  - **Decline** keeps a record without blocking anything.
+  - **Cancel booking** frees the dates again.
+- **Bookings you take by phone or WhatsApp:** on the **Calendar**, tap the check-in day and then the check-out day. Choose *A booking* or *Blocked*, and tap **Save dates**.
+- **Bookings made on Airbnb:** they appear automatically. To change one, change it on Airbnb.
 
 ---
 
@@ -247,3 +294,6 @@ Google asks businesses to **apply** for access. Approval can take **days to a fe
 | No email alert | Check your Spam folder. Make sure you signed up to Resend with the same email as `NOTIFY_EMAIL_TO`. |
 | Site shows an error after a change in Render | Open **verdant-villa → Logs**: the newest red lines say what's wrong. Undo your last change, or send the error text to your developer. |
 | Domain not working | DNS changes can take a few hours. In Render → Custom Domains, check that it says *Verified*. |
+| No *Availability & Prices* page on the website | Fill in both **Weekday night** and **Weekend night** in dashboard → **Prices** and save. |
+| "Last sync failed" for Airbnb | Copy the Airbnb calendar link again (Airbnb → Connect calendars), paste it, and tap **Save & sync**. |
+| Airbnb isn't blocking dates booked on the website | Check that the *Your website → Airbnb* link is pasted into Airbnb. Airbnb can take a few hours to pick up changes. |

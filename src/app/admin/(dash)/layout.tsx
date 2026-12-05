@@ -6,12 +6,15 @@ import { logout } from "../actions/auth";
 
 export default async function DashLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
-  const newEnquiries = await db.enquiry.count({ where: { status: "NEW" } });
+  const [newEnquiries, newRequests] = await Promise.all([db.enquiry.count({ where: { status: "NEW" } }), db.bookingRequest.count({ where: { status: "NEW" } })]);
 
   const items = [
     { href: "/admin", label: "Overview" },
-    { href: "/admin/media", label: "Photos & videos" },
+    { href: "/admin/bookings", label: "Booking requests", badge: newRequests },
+    { href: "/admin/calendar", label: "Calendar" },
+    { href: "/admin/pricing", label: "Prices" },
     { href: "/admin/enquiries", label: "Enquiries", badge: newEnquiries },
+    { href: "/admin/media", label: "Photos & videos" },
     { href: "/admin/settings", label: "Site settings" },
   ];
 

@@ -5,20 +5,22 @@ import { getSettings } from "@/lib/settings";
 import { hasVideos } from "@/lib/media";
 import { siteUrl } from "@/lib/env";
 import { JsonLd } from "@/components/site/JsonLd";
+import { availabilityEnabled } from "@/lib/booking";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [s, videos] = await Promise.all([getSettings(), hasVideos()]);
+  const [s, videos, booking] = await Promise.all([getSettings(), hasVideos(), availabilityEnabled()]);
 
   // Menu items appear automatically once there is content for them.
   const nav: NavItem[] = [
     { href: "/gallery", label: "Gallery" },
+    ...(booking ? [{ href: "/availability", label: "Availability & Prices" }] : []),
     ...(videos ? [{ href: "/videos", label: "Videos" }] : []),
     { href: "/contact", label: "Location & Contact" },
   ];
 
   return (
     <>
-      <SiteHeader nav={nav} villaName={s.villaName} bookHref="/contact#enquire" />
+      <SiteHeader nav={nav} villaName={s.villaName} bookHref={booking ? "/availability" : "/contact#enquire"} />
       <main id="main">{children}</main>
       <SiteFooter s={s} nav={nav} />
       <WhatsAppFab number={s.whatsappNumber} villaName={s.villaName} />
