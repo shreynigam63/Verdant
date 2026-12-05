@@ -57,9 +57,10 @@ The code is in the GitHub repository **`shreynigam63/Verdant`**. Render reads th
    - **Name:** `Verdant website`
    - **Permission:** *Sending access*
 4. Copy the key. It starts with `re_` and is only shown once. This becomes `RESEND_API_KEY`.
-5. For Step 6:
-   - `NOTIFY_EMAIL_TO` = `aksharakhare.career@gmail.com`
-   - `EMAIL_FROM` = leave it as `Verdant Villa <onboarding@resend.dev>`
+5. **A note for later (nothing to click in Resend).** Save your `re_…` key and the email `aksharakhare.career@gmail.com` somewhere safe, such as your phone's notes app. In Step 6, Render shows a list of empty boxes, one for each setting:
+   - **`RESEND_API_KEY`**: paste your `re_…` key.
+   - **`NOTIFY_EMAIL_TO`**: type `aksharakhare.career@gmail.com`. This is the inbox where enquiry alerts arrive. It must be the same email you signed up to Resend with, or the alerts won't be sent.
+   - **`EMAIL_FROM`**: you won't see a box for this, and that's correct. It's the sender name on the alert emails, already set to `Verdant Villa <onboarding@resend.dev>`, so there's nothing to type.
 
 **Optional, after you buy your domain:** in Resend, open **Domains** → **Add Domain** and follow the steps (you add a few DNS records at your domain provider). Then change `EMAIL_FROM` in Render to something like `Verdant Villa <alerts@verdantvilla.in>`, and you can send to any address.
 
