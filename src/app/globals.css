@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Verdant theme: deep forest greens, fresh leaf greens, cream, warm
+   wood and stone. Change a colour here and it updates everywhere.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-forest-950: #0e1d14;
+  --color-forest-900: #15291d;
+  --color-forest-800: #1f3d2b;
+  --color-forest-700: #2a5139;
+  --color-forest-600: #356645;
+
+  --color-leaf-600: #4c7a3b;
+  --color-leaf-500: #5e8c4a;
+  --color-leaf-400: #7ea865;
+  --color-leaf-200: #c3dbb0;
+  --color-leaf-100: #e6efdc;
+
+  --color-cream-50: #fbf8f2;
+  --color-cream-100: #f5f0e6;
+  --color-cream-200: #ebe3d3;
+  --color-cream-300: #ddd2bc;
+
+  --color-wood-300: #d1a882;
+  --color-wood-500: #a9744f;
+  --color-wood-700: #7a5034;
+
+  --color-pebble-300: #d3cec5;
+  --color-pebble-400: #b8b2a7;
+  --color-pebble-600: #7d776d;
+
+  --font-serif: "Cormorant Garamond Variable", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream-50 text-forest-900 font-sans antialiased;
+  }
+  h1, h2, h3, .font-display {
+    @apply font-serif tracking-tight;
+    font-weight: 500;
+  }
+  ::selection {
+    @apply bg-leaf-200 text-forest-900;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-leaf-500;
+  }
+}
+
+/* Reusable styles (buttons, cards, form fields) */
+@utility container-x {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+@utility eyebrow {
+  @apply text-xs font-semibold uppercase tracking-[0.22em] text-leaf-600;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition duration-300 ease-soft disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-forest-800 text-cream-50 hover:bg-forest-700 shadow-sm;
+}
+@utility btn-light {
+  @apply btn bg-cream-50/95 text-forest-900 hover:bg-white;
+}
+@utility btn-outline {
+  @apply btn border border-forest-800/25 text-forest-800 hover:border-forest-800 hover:bg-forest-800 hover:text-cream-50;
+}
+@utility btn-whatsapp {
+  @apply btn bg-[#177a47] text-white hover:bg-[#12663b];
+}
+@utility card {
+  @apply rounded-2xl bg-white shadow-[0_1px_2px_rgba(21,41,29,0.06),0_8px_24px_-12px_rgba(21,41,29,0.18)];
+}
+@utility field {
+  @apply w-full rounded-xl border border-cream-300 bg-white px-4 py-3 text-base text-forest-900 placeholder:text-pebble-400 transition focus:border-leaf-500 focus:outline-none focus:ring-2 focus:ring-leaf-200;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-forest-800;
+}
+@utility leaf-pattern {
+  background-color: var(--color-forest-800);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(126, 168, 101, 0.35), transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(169, 116, 79, 0.25), transparent 50%),
+    linear-gradient(160deg, var(--color-forest-700), var(--color-forest-950));
+}
+
+/* Scroll-reveal animation (see components/Reveal.tsx) */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.9s var(--ease-soft),
+    transform 0.9s var(--ease-soft);
+}
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .hero-zoom { animation: none !important; }
+}
+
+@keyframes hero-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+.hero-zoom {
+  animation: hero-zoom 2.4s var(--ease-soft) both;
+}

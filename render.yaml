@@ -1,0 +1,57 @@
+# Render Blueprint for Verdant Villa.
+# In Render: New → Blueprint → pick this GitHub repository. Render reads this
+# file and creates the database and the website for you. It will ask you to
+# type in the values marked "sync: false" (see SETUP_GUIDE.md, step 6).
+
+databases:
+  - name: verdant-db
+    databaseName: verdant
+    user: verdant
+    plan: basic-256mb        # paid tier: includes automatic backups
+    region: singapore        # closest Render region to India
+    postgresMajorVersion: "17"
+    ipAllowList: []          # only the website can connect, nothing from outside
+
+services:
+  - type: web
+    name: verdant-villa
+    runtime: node
+    plan: starter            # paid tier: always on, no sleeping
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    preDeployCommand: npm run db:deploy   # applies database updates before each release
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: verdant-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true  # Render creates a long random secret for you
+
+      # ---- You fill these in when creating the Blueprint ----
+      - key: SITE_URL            # e.g. https://verdantvilla.in (no slash at the end)
+        sync: false
+      - key: ADMIN_EMAIL         # the email you log in with
+        sync: false
+      - key: ADMIN_PASSWORD      # a long password (12+ characters)
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: NOTIFY_EMAIL_TO     # where enquiry emails go
+        sync: false
+      - key: EMAIL_FROM          # leave as below until you verify your domain in Resend
+        value: "Verdant Villa <onboarding@resend.dev>"
+      - key: CALLMEBOT_PHONE     # your WhatsApp number with country code, e.g. +919967984948
+        sync: false
+      - key: CALLMEBOT_API_KEY
+        sync: false
