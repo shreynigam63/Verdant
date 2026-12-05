@@ -1,7 +1,10 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { saveBasePrices } from "@/app/admin/actions/pricing";
 import type { FormState } from "@/lib/validation";
+import type { PricingConfig } from "@/lib/pricing/engine";
+import { draftBase } from "@/lib/pricing/draft";
+import { ChangePreview, formRecord, type PreviewContext } from "./ChangePreview";
 
 export type BaseValues = {
   weekdayPrice: number;
@@ -25,10 +28,15 @@ const FIELDS: { name: keyof BaseValues; label: string; hint: string; rupees?: bo
   { name: "bookingWindowMonths", label: "Take bookings up to (months ahead)", hint: "e.g. 12" },
 ];
 
-export function BasePricesForm({ values }: { values: BaseValues }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(saveBasePrices, { ok: false });
+export function BasePricesForm({ values, ctx }: { values: BaseValues; ctx: PreviewContext }) {
+  const [draft, setDraft] = useState<PricingConfig | null>(null);
+  const [state, action, pending] = useActionState<FormState, FormData>(async (prev, fd) => {
+    const r = await saveBasePrices(prev, fd);
+    if (r.ok) setDraft(null);
+    return r;
+  }, { ok: false });
   return (
-    <form action={action} className="card p-5 sm:p-6">
+    <form action={action} onChange={(e) => setDraft(draftBase(ctx.config, formRecord(e.currentTarget)))} className="card p-5 sm:p-6">
       <h2 className="text-2xl text-forest-900">Standard prices</h2>
       <p className="mt-1 text-sm text-pebble-600">Used for every night that isn&apos;t in a season or a special date. Your Availability page appears on the website once both night prices are filled in.</p>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -54,6 +62,7 @@ export function BasePricesForm({ values }: { values: BaseValues }) {
           </div>
         ))}
       </div>
+      <ChangePreview ctx={ctx} draft={draft} />
       <div className="mt-5 flex flex-wrap items-center gap-4">
         <button className="btn-primary" disabled={pending}>
           {pending ? "Saving…" : "Save prices"}

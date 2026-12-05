@@ -169,7 +169,9 @@ If no reply arrives within a few minutes, wait an hour and send the activation m
 - **Seasons** (optional): a date range with its own weekday and weekend prices, e.g. *Monsoon* or *Diwali week*. Seasons can't overlap.
 - **Special dates** (optional): a price for particular nights, e.g. New Year's Eve. Fill in *Until night* to give several nights the same price at once.
 - **Which price wins:** special date → season → standard price.
-- **Check before you rely on it:** use **Price preview** to see every night's price. Use **Test a stay** to see exactly what a guest would pay.
+- **Check before you rely on it:**
+  - When you change any price, a **Preview: what changes if you save** box appears under the form. It shows the next 60 nights, with old prices crossed out next to the new ones. Nothing changes on the website until you press Save.
+  - Use **Price preview** to see every night's price. Use **Test a stay** to see exactly what a guest would pay.
 
 **2. Connect Airbnb** (dashboard → **Calendar**, bottom of the page). Do both parts once:
 - **Airbnb → your website:**
@@ -198,6 +200,43 @@ If no reply arrives within a few minutes, wait an hour and send the activation m
   - **Cancel booking** frees the dates again.
 - **Bookings you take by phone or WhatsApp:** on the **Calendar**, tap the check-in day and then the check-out day. Choose *A booking* or *Blocked*, and tap **Save dates**.
 - **Bookings made on Airbnb:** they appear automatically. To change one, change it on Airbnb.
+
+### Offers, promo codes and automatic discounts
+
+Everything is in dashboard → **Offers & discounts**. Offers appear only after your standard prices are set.
+
+**The golden rule:** if a stay qualifies for more than one discount or offer, the guest gets **only the biggest one**. Discounts come off the nightly price only. The cleaning fee, extra guest charge and deposit stay the same.
+
+**1. Offers** (top of the page). Fill in the form and tap **Add offer**:
+- **Offer name**: guests see this, e.g. *Monsoon Escape*.
+- **Discount**:
+  - **% off the nightly price**, e.g. 15%.
+  - Or **₹ off the whole stay**, e.g. ₹2,000 off however many nights.
+- **On the website from / until**: the offer appears on the first day and disappears by itself after the last day (Indian time). Guests must send their request by the last day.
+- **For stays from / to** (optional): only nights between these dates get the discount. Leave empty for any dates.
+- **Promo code** (optional):
+  - **Empty**: the offer applies to everyone automatically.
+  - **With a code**, e.g. `MONSOON15`: guests type the code on the Availability page. You can also share a link that fills the code in for them: `your-website/availability?code=MONSOON15`.
+- **Show on the website**:
+  - Ticked: the offer shows as a banner on the Home page and on a new **Offers** page.
+  - Unticked: the code stays secret, for your Instagram followers or past guests.
+- **Banner text and banner photo** (optional): pick any photo from your gallery.
+
+Each offer shows whether it's *Live*, *Starts later*, *Ended* or *Paused*, and how many booking requests it brought in. Tap **Pause** to stop an offer straight away, and **Resume** to bring it back.
+
+**2. Automatic discounts.** Tick a box to switch a discount on, then tap **Save discounts**:
+- **Last-minute discount**: e.g. 10% off when check-in is within 3 days. Helps fill empty nights.
+- **Long-stay discount**: e.g. 10% off stays of 4 nights or more.
+- **High-demand price increase**: e.g. +10% on every free night of a month once fewer than 25% of that month's nights are still free.
+- **Lowest price per night**: discounts never take a night below this. Leave 0 for no limit.
+
+**3. Check before you save.** Each form shows a **Preview: what changes if you save** box. **Test a stay** at the bottom of the page lets you try any offer, including secret codes and offers that haven't started yet.
+
+**What guests see:**
+- The calendar shows offer prices with the old price crossed out.
+- A *Have a promo code?* box.
+- The price breakdown shows the discount and *You save ₹…*.
+- The booking request in your dashboard shows the code used and the discount, and the WhatsApp alert includes it too.
 
 ---
 
@@ -296,4 +335,6 @@ Google asks businesses to **apply** for access. Approval can take **days to a fe
 | Domain not working | DNS changes can take a few hours. In Render → Custom Domains, check that it says *Verified*. |
 | No *Availability & Prices* page on the website | Fill in both **Weekday night** and **Weekend night** in dashboard → **Prices** and save. |
 | "Last sync failed" for Airbnb | Copy the Airbnb calendar link again (Airbnb → Connect calendars), paste it, and tap **Save & sync**. |
+| An offer isn't showing on the website | In **Offers & discounts**, check it says *Live* (not *Starts later*, *Ended* or *Paused*) and that **Show on the website** is ticked. Your standard prices must also be set. |
+| A guest says their promo code doesn't work | Check the code's offer is *Live*. Codes only work between the offer's first and last day. |
 | Airbnb isn't blocking dates booked on the website | Check that the *Your website → Airbnb* link is pasted into Airbnb. Airbnb can take a few hours to pick up changes. |

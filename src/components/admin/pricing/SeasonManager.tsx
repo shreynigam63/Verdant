@@ -2,12 +2,16 @@
 import { useActionState, useState, useTransition } from "react";
 import { deleteSeason, saveSeason } from "@/app/admin/actions/pricing";
 import type { FormState } from "@/lib/validation";
-import type { SeasonRule } from "@/lib/pricing/engine";
+import type { PricingConfig, SeasonRule } from "@/lib/pricing/engine";
+import { draftSeason } from "@/lib/pricing/draft";
+import { ChangePreview, formRecord, type PreviewContext } from "./ChangePreview";
 import { formatDay } from "@/lib/pricing/dates";
 import { formatINR } from "@/lib/pricing/format";
 
-export function SeasonManager({ seasons }: { seasons: SeasonRule[] }) {
-  const [editing, setEditing] = useState<SeasonRule | null>(null);
+export function SeasonManager({ seasons, ctx }: { seasons: SeasonRule[]; ctx: PreviewContext }) {
+  const [editing, setEditingRaw] = useState<SeasonRule | null>(null);
+  const [draft, setDraft] = useState<PricingConfig | null>(null);
+  const setEditing = (s: SeasonRule | null) => (setEditingRaw(s), setDraft(null));
   const [state, action, pending] = useActionState<FormState, FormData>(async (prev, fd) => {
     const r = await saveSeason(prev, fd);
     if (r.ok) setEditing(null);
@@ -44,7 +48,7 @@ export function SeasonManager({ seasons }: { seasons: SeasonRule[] }) {
         </ul>
       )}
 
-      <form action={action} key={formKey} className="mt-5 space-y-4 rounded-2xl bg-cream-50 p-4">
+      <form action={action} key={formKey} onChange={(e) => setDraft(draftSeason(ctx.config, formRecord(e.currentTarget)))} className="mt-5 space-y-4 rounded-2xl bg-cream-50 p-4">
         <p className="font-semibold text-forest-900">{editing ? `Edit “${editing.name}”` : "Add a season"}</p>
         {editing && <input type="hidden" name="id" value={editing.id} />}
         {state.message && <p className={`text-sm ${state.ok ? "text-leaf-600" : "text-wood-700"}`}>{state.message}</p>}
@@ -56,6 +60,7 @@ export function SeasonManager({ seasons }: { seasons: SeasonRule[] }) {
           <Input name="weekendPrice" label="Weekend night (₹)" type="number" defaultValue={v("weekendPrice", editing?.weekendPrice)} error={state.errors?.weekendPrice} />
           <Input name="minNights" label="Minimum stay (optional)" type="number" defaultValue={v("minNights", editing?.minNights)} error={state.errors?.minNights} />
         </div>
+        <ChangePreview ctx={ctx} draft={draft} />
         <div className="flex gap-3">
           <button className="btn-primary" disabled={pending}>{pending ? "Saving…" : editing ? "Save changes" : "Add season"}</button>
           {editing && (

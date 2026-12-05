@@ -34,6 +34,8 @@ export const bookingRequestSchema = z.object({
   checkIn: z.string().trim(),
   checkOut: z.string().trim(),
   guests: z.coerce.number().int().catch(0),
+  promoCode: z.string().trim().max(30).optional().default(""),
+  expectedTotal: z.coerce.number().int().optional().catch(undefined),
 });
 
 export const enquirySchema = z

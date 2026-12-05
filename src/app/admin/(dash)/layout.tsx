@@ -13,6 +13,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
     { href: "/admin/bookings", label: "Booking requests", badge: newRequests },
     { href: "/admin/calendar", label: "Calendar" },
     { href: "/admin/pricing", label: "Prices" },
+    { href: "/admin/offers", label: "Offers & discounts" },
     { href: "/admin/enquiries", label: "Enquiries", badge: newEnquiries },
     { href: "/admin/media", label: "Photos & videos" },
     { href: "/admin/settings", label: "Site settings" },

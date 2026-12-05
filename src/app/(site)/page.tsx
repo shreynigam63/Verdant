@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Hero } from "@/components/site/Hero";
 import { availabilityEnabled } from "@/lib/booking";
+import { getPublicOffers } from "@/lib/offers";
+import { OfferBanner } from "@/components/site/OfferBanner";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import {
@@ -41,7 +43,7 @@ const HIGHLIGHTS = [
 ];
 
 export default async function HomePage() {
-  const [s, hero, images] = await Promise.all([getSettings(), getHero(), getImages()]);
+  const [s, hero, images, { offers, rules }] = await Promise.all([getSettings(), getHero(), getImages(), getPublicOffers()]);
   const bookHref = (await availabilityEnabled()) ? "/availability" : "/contact#enquire";
   const bySlug = (slug: string) => images.find((i) => i.category?.slug === slug);
   const preview = images.filter((i) => i.id !== hero?.id).slice(0, 6);
@@ -49,6 +51,8 @@ export default async function HomePage() {
   return (
     <>
       <Hero media={hero} title={s.villaName} tagline={s.tagline} whatsappNumber={s.whatsappNumber} bookHref={bookHref} />
+
+      {offers[0] && <OfferBanner offer={offers[0]} more={offers.length - 1 + rules.length} />}
 
       {/* Intro */}
       <section className="container-x py-20 sm:py-28">

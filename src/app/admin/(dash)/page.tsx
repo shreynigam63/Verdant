@@ -12,13 +12,14 @@ export const metadata = { title: "Overview" };
 
 export default async function Overview() {
   const today = fromISO(todayIST());
-  const [photos, newEnq, newRequests, upcomingStays, recent, booking] = await Promise.all([
+  const [photos, newEnq, newRequests, upcomingStays, recent, booking, liveOffers] = await Promise.all([
     db.mediaItem.count({ where: { kind: "IMAGE" } }),
     db.enquiry.count({ where: { status: "NEW" } }),
     db.bookingRequest.count({ where: { status: "NEW" } }),
     db.calendarBlock.count({ where: { kind: "BOOKED", endDate: { gt: today } } }),
     db.enquiry.findMany({ orderBy: { createdAt: "desc" }, take: 5 }),
     getBookingSettings(),
+    db.campaign.count({ where: { active: true, showFrom: { lte: today }, showUntil: { gte: today } } }),
   ]);
   const st = integrationStatus();
 
@@ -36,10 +37,11 @@ export default async function Overview() {
     <>
       <PageTitle title="Welcome back">Here&apos;s what&apos;s happening at Verdant Villa.</PageTitle>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5">
         <Stat label="New booking requests" value={newRequests} href="/admin/bookings" highlight={newRequests > 0} />
         <Stat label="New enquiries" value={newEnq} href="/admin/enquiries" highlight={newEnq > 0} />
         <Stat label="Upcoming stays" value={upcomingStays} href="/admin/calendar" />
+        <Stat label="Live offers" value={liveOffers} href="/admin/offers" />
         <Stat label="Photos" value={photos} href="/admin/media" />
       </div>
 

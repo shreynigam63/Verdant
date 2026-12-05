@@ -7,6 +7,8 @@ import { getSettings } from "@/lib/settings";
 import { availabilityEnabled, getBusyNights, getPricingConfig, getWindow } from "@/lib/booking";
 import { syncAirbnbIfStale } from "@/lib/calendar/airbnb-sync";
 import { formatINR } from "@/lib/pricing/format";
+import { getPublicOffers } from "@/lib/offers";
+import { OfferStrip } from "@/components/site/OfferBanner";
 
 export const metadata: Metadata = {
   title: "Availability & Prices",
@@ -14,7 +16,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/availability" },
 };
 
-export default async function AvailabilityPage() {
+export default async function AvailabilityPage({ searchParams }: { searchParams: Promise<{ code?: string | string[] }> }) {
+  const { code } = await searchParams;
+  const initialCode = (Array.isArray(code) ? code[0] : code)?.trim().toUpperCase().slice(0, 20) ?? "";
   const [s, enabled] = await Promise.all([getSettings(), availabilityEnabled()]);
   // Refresh our copy of the Airbnb calendar in the background, for the next visitor.
   after(() => syncAirbnbIfStale(15));
@@ -31,7 +35,7 @@ export default async function AvailabilityPage() {
     );
   }
 
-  const [config, win] = await Promise.all([getPricingConfig(), getWindow()]);
+  const [config, win, { offers }] = await Promise.all([getPricingConfig(), getWindow(), getPublicOffers()]);
   const busy = await getBusyNights(win.today, win.lastNight);
 
   return (
@@ -42,7 +46,8 @@ export default async function AvailabilityPage() {
         intro={`Pick your dates to see the price for the whole villa (up to ${s.maxGuests} guests). Weekday nights from ${formatINR(config.weekdayPrice)}.`}
       />
       <section className="container-x py-10 sm:py-14">
-        <BookingWidget config={config} busy={[...busy]} win={win} villaName={s.villaName} whatsappNumber={s.whatsappNumber} />
+        {offers.length > 0 && <OfferStrip offers={offers} />}
+        <BookingWidget config={config} busy={[...busy]} win={win} villaName={s.villaName} whatsappNumber={s.whatsappNumber} initialCode={initialCode} />
       </section>
 
       <section className="container-x pb-20">

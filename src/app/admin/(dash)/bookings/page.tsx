@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { PageTitle } from "@/components/admin/PageTitle";
 import { BookingActions } from "@/components/admin/BookingActions";
 import { formatDay, fromISO, todayIST, toISO } from "@/lib/pricing/dates";
-import { formatINR } from "@/lib/pricing/format";
+import { formatINR, formatSignedINR } from "@/lib/pricing/format";
 import type { Quote } from "@/lib/pricing/engine";
 import { whatsappLink } from "@/lib/whatsapp-link";
 
@@ -75,8 +75,8 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
             const dates = `${formatDay(checkIn)} to ${formatDay(checkOut)}`;
             const waText =
               r.status === "CONFIRMED"
-                ? `Hi ${first}, your stay at Verdant Villa is confirmed for ${dates} (${r.guests} guests). Total: ${formatINR(r.total)}. We look forward to hosting you!`
-                : `Hi ${first}, thank you for your booking request at Verdant Villa for ${dates} (${r.guests} guests). The total is ${formatINR(r.total)}.`;
+                ? `Hi ${first}, your stay at Verdant Villa is confirmed for ${dates} (${r.guests} guests). Total: ${formatINR(r.total)}${r.discount ? ` (including your ${formatINR(r.discount)} discount)` : ""}. We look forward to hosting you!`
+                : `Hi ${first}, thank you for your booking request at Verdant Villa for ${dates} (${r.guests} guests). The total is ${formatINR(r.total)}${r.discount ? ` (including your ${formatINR(r.discount)} discount)` : ""}.`;
             return (
               <li key={r.id} className={`card p-5 ${r.status === "NEW" ? "ring-2 ring-wood-500/60" : ""}`}>
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -88,7 +88,11 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                     <p className="mt-1 font-medium text-forest-900">
                       {formatDay(checkIn)} → {formatDay(checkOut)} · {q.nights} night{q.nights === 1 ? "" : "s"} · {r.guests} guests
                     </p>
-                    <p className="mt-0.5 text-lg font-semibold text-forest-900">{formatINR(r.total)}</p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-2 text-lg font-semibold text-forest-900">
+                      {formatINR(r.total)}
+                      {r.discount > 0 && <span className="text-sm font-normal text-leaf-700">incl. {formatINR(r.discount)} discount</span>}
+                      {r.promoCode && <span className="rounded-md border border-dashed border-forest-700 px-2 py-0.5 font-mono text-xs font-semibold">Code {r.promoCode}</span>}
+                    </p>
                     <p className="mt-1 text-xs text-pebble-600">
                       Request #{r.id} · received {r.createdAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}
                     </p>
@@ -104,7 +108,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
                         <span>
                           {l.label} <span className="text-pebble-600">({l.detail})</span>
                         </span>
-                        <span>{formatINR(l.amount)}</span>
+                        <span className={l.amount < 0 ? "text-leaf-700" : ""}>{formatSignedINR(l.amount)}</span>
                       </li>
                     ))}
                     {q.securityDeposit > 0 && <li className="text-pebble-600">Plus refundable deposit {formatINR(q.securityDeposit)}</li>}

@@ -1,13 +1,20 @@
 "use client";
-import { useActionState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { deleteDatePrice, saveDatePrices } from "@/app/admin/actions/pricing";
 import type { FormState } from "@/lib/validation";
-import type { DateRule } from "@/lib/pricing/engine";
+import type { DateRule, PricingConfig } from "@/lib/pricing/engine";
+import { draftDates } from "@/lib/pricing/draft";
+import { ChangePreview, formRecord, type PreviewContext } from "./ChangePreview";
 import { formatDay } from "@/lib/pricing/dates";
 import { formatINR } from "@/lib/pricing/format";
 
-export function DatePriceManager({ dates }: { dates: DateRule[] }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(saveDatePrices, { ok: false });
+export function DatePriceManager({ dates, ctx }: { dates: DateRule[]; ctx: PreviewContext }) {
+  const [draft, setDraft] = useState<PricingConfig | null>(null);
+  const [state, action, pending] = useActionState<FormState, FormData>(async (prev, fd) => {
+    const r = await saveDatePrices(prev, fd);
+    if (r.ok) setDraft(null);
+    return r;
+  }, { ok: false });
   const [deleting, start] = useTransition();
   const v = (k: string) => (state.ok ? "" : (state.values?.[k] ?? ""));
 
@@ -37,7 +44,7 @@ export function DatePriceManager({ dates }: { dates: DateRule[] }) {
         </ul>
       )}
 
-      <form action={action} key={state.ok ? state.message : "form"} className="mt-5 space-y-4 rounded-2xl bg-cream-50 p-4">
+      <form action={action} key={state.ok ? state.message : "form"} onChange={(e) => setDraft(draftDates(ctx.config, formRecord(e.currentTarget)))} className="mt-5 space-y-4 rounded-2xl bg-cream-50 p-4">
         <p className="font-semibold text-forest-900">Add a special price</p>
         {state.message && <p className={`text-sm ${state.ok ? "text-leaf-600" : "text-wood-700"}`}>{state.message}</p>}
         <div className="grid gap-3 sm:grid-cols-3">
@@ -49,6 +56,7 @@ export function DatePriceManager({ dates }: { dates: DateRule[] }) {
             <DInput name="label" label="Label (optional, shown to guests)" defaultValue={v("label")} error={state.errors?.label} placeholder="e.g. New Year's Eve" />
           </div>
         </div>
+        <ChangePreview ctx={ctx} draft={draft} />
         <button className="btn-primary" disabled={pending}>{pending ? "Saving…" : "Save special price"}</button>
       </form>
     </section>
