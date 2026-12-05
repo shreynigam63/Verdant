@@ -11,3 +11,8 @@ export function compactINR(n: number): string {
   if (n >= 1000) return `₹${trim(n / 1000)}k`;
   return `₹${n}`;
 }
+
+/** For price lines that can be negative (discounts): −₹2,000 */
+export function formatSignedINR(n: number): string {
+  return n < 0 ? `−${formatINR(-n)}` : formatINR(n);
+}

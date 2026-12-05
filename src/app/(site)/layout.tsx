@@ -6,14 +6,16 @@ import { hasVideos } from "@/lib/media";
 import { siteUrl } from "@/lib/env";
 import { JsonLd } from "@/components/site/JsonLd";
 import { availabilityEnabled } from "@/lib/booking";
+import { offersVisible } from "@/lib/offers";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [s, videos, booking] = await Promise.all([getSettings(), hasVideos(), availabilityEnabled()]);
+  const [s, videos, booking, offers] = await Promise.all([getSettings(), hasVideos(), availabilityEnabled(), offersVisible()]);
 
   // Menu items appear automatically once there is content for them.
   const nav: NavItem[] = [
     { href: "/gallery", label: "Gallery" },
     ...(booking ? [{ href: "/availability", label: "Availability & Prices" }] : []),
+    ...(offers ? [{ href: "/offers", label: "Offers" }] : []),
     ...(videos ? [{ href: "/videos", label: "Videos" }] : []),
     { href: "/contact", label: "Location & Contact" },
   ];

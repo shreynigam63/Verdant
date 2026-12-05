@@ -78,6 +78,7 @@ model MediaItem {
   category      Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   sortOrder     Int            @default(0)
   isHero        Boolean        @default(false)
+  campaigns     Campaign[]
   createdAt     DateTime       @default(now())
 
   @@index([kind, sortOrder])
@@ -151,6 +152,17 @@ model BookingSettings {
   airbnbSyncError     String?
   airbnbEventCount    Int       @default(0)
   icalExportToken     String    @default(uuid()) // secret part of the calendar link given to Airbnb
+  // Automatic discounts and price rules (Phase 3). Only the single biggest discount applies.
+  lastMinuteEnabled   Boolean   @default(false)
+  lastMinuteDays      Int       @default(3) // check-in within this many days of today
+  lastMinutePercent   Int       @default(10)
+  longStayEnabled     Boolean   @default(false)
+  longStayNights      Int       @default(4) // stays of at least this many nights
+  longStayPercent     Int       @default(10)
+  demandEnabled       Boolean   @default(false)
+  demandFreeBelow     Int       @default(25) // % of a month's nights still free
+  demandPercent       Int       @default(10) // price increase
+  minNightPrice       Int       @default(0) // ₹ floor for discounted nights, 0 = off
   updatedAt           DateTime  @updatedAt
 }
 
@@ -227,9 +239,41 @@ model BookingRequest {
   whatsappSent Boolean        @default(false)
   emailSent    Boolean        @default(false)
   notifyError  String?
+  discount     Int            @default(0) // ₹ discount included in total
+  promoCode    String?
+  campaignId   Int?
+  campaign     Campaign?      @relation(fields: [campaignId], references: [id], onDelete: SetNull)
   block        CalendarBlock?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
   @@index([status, createdAt])
+}
+
+enum DiscountType {
+  PERCENT // % off the nightly price of the nights it covers
+  AMOUNT // fixed ₹ off the whole stay
+}
+
+// An offer shown on the website and/or unlocked with a promo code.
+model Campaign {
+  id            Int              @id @default(autoincrement())
+  name          String
+  showFrom      DateTime         @db.Date // first day it is live (IST)
+  showUntil     DateTime         @db.Date // last day it is live (inclusive)
+  stayFrom      DateTime?        @db.Date // first night it applies to (empty = any)
+  stayUntil     DateTime?        @db.Date // last night it applies to (inclusive)
+  discountType  DiscountType
+  discountValue Int
+  promoCode     String?          @unique // stored in capitals; empty = applies automatically
+  bannerText    String           @default("")
+  bannerMediaId Int?
+  bannerMedia   MediaItem?       @relation(fields: [bannerMediaId], references: [id], onDelete: SetNull)
+  showOnSite    Boolean          @default(true)
+  active        Boolean          @default(true)
+  requests      BookingRequest[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([showFrom, showUntil])
 }

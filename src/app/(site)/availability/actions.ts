@@ -8,8 +8,23 @@ import { notifyOwner } from "@/lib/notify";
 import { siteUrl } from "@/lib/env";
 import { availabilityEnabled, getBusyNights, getPricingConfig, getWindow } from "@/lib/booking";
 import { syncAirbnbIfStale } from "@/lib/calendar/airbnb-sync";
-import { quote, quoteSummary } from "@/lib/pricing/engine";
-import { addDays, fromISO, isISODate } from "@/lib/pricing/dates";
+import { describeCampaign, quote, quoteSummary, type CampaignRule } from "@/lib/pricing/engine";
+import { fromISO } from "@/lib/pricing/dates";
+import { formatINR } from "@/lib/pricing/format";
+import { findLiveCampaignByCode } from "@/lib/offers";
+
+export type PromoResult = { ok: true; rule: CampaignRule; message: string } | { ok: false; message: string };
+
+/** Checks a promo code typed by a guest. Rate-limited so codes can't be guessed. */
+export async function checkPromoCode(code: string): Promise<PromoResult> {
+  const clean = String(code ?? "").trim().toUpperCase();
+  if (!clean) return { ok: false, message: "Please type your promo code." };
+  if (!(await availabilityEnabled())) return { ok: false, message: "Online booking isn't open yet." };
+  if (!(await rateLimit(`promo:${await visitorKey()}`, 20, 60 * 60))) return { ok: false, message: "Too many tries. Please WhatsApp us instead." };
+  const rule = await findLiveCampaignByCode(clean);
+  if (!rule) return { ok: false, message: "That code isn't valid right now. Please check the spelling." };
+  return { ok: true, rule, message: `${rule.code}: ${describeCampaign(rule)}` };
+}
 
 export async function submitBookingRequest(_prev: FormState, formData: FormData): Promise<FormState> {
   // Spam trap: real people never see or fill the "website" field.
@@ -28,9 +43,20 @@ export async function submitBookingRequest(_prev: FormState, formData: FormData)
   // Make sure we have Airbnb's latest bookings before checking the dates.
   await syncAirbnbIfStale(10);
   const [config, win] = await Promise.all([getPricingConfig(), getWindow()]);
-  const busy = isISODate(d.checkIn) && isISODate(d.checkOut) && d.checkOut > d.checkIn ? await getBusyNights(d.checkIn, addDays(d.checkOut, -1)) : new Set<string>();
-  const q = quote(config, busy, d, win);
+  // The whole booking window, because high-demand prices depend on how full each month is.
+  const busy = await getBusyNights(win.today, win.lastNight);
+  let promo: CampaignRule | null = null;
+  if (d.promoCode) {
+    promo = await findLiveCampaignByCode(d.promoCode);
+    if (!promo) return { ok: false, message: "That promo code isn't valid any more. Remove it or try another.", errors: { promoCode: "Not valid" }, values };
+  }
+  const q = quote(config, busy, d, win, { promo });
   if (!q.ok) return { ok: false, message: q.error, errors: { [q.field]: q.error }, values };
+  if (d.expectedTotal !== undefined && d.expectedTotal !== q.total) {
+    // Tell the browser the new total for this exact stay, so sending again goes through.
+    const stayKey = [q.checkIn, q.checkOut, q.guests, promo?.code ?? ""].join("|");
+    return { ok: false, message: `Prices for these dates just changed: the new total is ${formatINR(q.total)}. Please check and send again.`, errors: { expectedTotal: `${stayKey}|${q.total}` }, values };
+  }
 
   const request = await db.bookingRequest.create({
     data: {
@@ -43,6 +69,9 @@ export async function submitBookingRequest(_prev: FormState, formData: FormData)
       message: d.message,
       total: q.total,
       quote: q,
+      discount: q.discount?.amount ?? 0,
+      promoCode: q.discount?.code ?? null,
+      campaignId: q.discount?.campaignId ?? null,
     },
   });
 
@@ -58,7 +87,7 @@ export async function submitBookingRequest(_prev: FormState, formData: FormData)
       checkOut: request.checkOut,
       guests: request.guests,
       message: request.message,
-      extra: ["", ...quoteSummary(q)],
+      extra: ["", ...quoteSummary(q), ...(request.promoCode ? [`Promo code: ${request.promoCode}`] : [])],
       dashboardUrl: `${siteUrl()}/admin/bookings`,
     });
     await db.bookingRequest.update({

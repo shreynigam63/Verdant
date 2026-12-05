@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useMemo, useState } from "react";
-import { submitBookingRequest } from "@/app/(site)/availability/actions";
+import { useActionState, useEffect, useMemo, useState, useTransition } from "react";
+import { checkPromoCode, submitBookingRequest } from "@/app/(site)/availability/actions";
 import type { FormState } from "@/lib/validation";
 import { addDays, addMonths, formatDay, formatMonth, monthCells, monthStart, WEEKDAY_LABELS, type ISODate } from "@/lib/pricing/dates";
-import { minNightsFor, nightRate, quote, type PricingConfig, type Quote } from "@/lib/pricing/engine";
-import { compactINR, formatINR } from "@/lib/pricing/format";
+import { displayNight, minNightsFor, nightRate, quote, type CampaignRule, type PricingConfig, type Quote } from "@/lib/pricing/engine";
+import { compactINR, formatINR, formatSignedINR } from "@/lib/pricing/format";
 import { formatDateIN, whatsappLink } from "@/lib/whatsapp-link";
 import { Field } from "./EnquiryForm";
 import { CheckIcon, WhatsAppIcon } from "./icons";
@@ -16,11 +16,12 @@ type Props = {
   win: { today: ISODate; lastNight: ISODate };
   villaName: string;
   whatsappNumber: string;
+  initialCode?: string;
 };
 
 const initial: FormState = { ok: false };
 
-export function BookingWidget({ config, busy, win, villaName, whatsappNumber }: Props) {
+export function BookingWidget({ config, busy, win, villaName, whatsappNumber, initialCode = "" }: Props) {
   const busySet = useMemo(() => new Set(busy), [busy]);
   const [month, setMonth] = useState(monthStart(win.today));
   const [checkIn, setCheckIn] = useState<ISODate | "">("");
@@ -28,6 +29,23 @@ export function BookingWidget({ config, busy, win, villaName, whatsappNumber }: 
   const [guests, setGuests] = useState("");
   const [hint, setHint] = useState("");
   const [state, action, pending] = useActionState(submitBookingRequest, initial);
+  const [promo, setPromo] = useState<CampaignRule | null>(null);
+  const [promoInput, setPromoInput] = useState(initialCode);
+  const [promoMsg, setPromoMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [checkingPromo, startPromo] = useTransition();
+
+  function applyPromo(code: string) {
+    startPromo(async () => {
+      const r = await checkPromoCode(code);
+      setPromo(r.ok ? r.rule : null);
+      setPromoMsg({ ok: r.ok, text: r.message });
+    });
+  }
+  // A link like /availability?code=MONSOON15 applies the code straight away.
+  useEffect(() => {
+    if (initialCode) applyPromo(initialCode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const firstMonth = monthStart(win.today);
   const lastMonth = monthStart(addDays(win.lastNight, 1));
@@ -67,14 +85,19 @@ export function BookingWidget({ config, busy, win, villaName, whatsappNumber }: 
     }
   }
 
-  const q = checkIn && checkOut ? quote(config, busySet, { checkIn, checkOut, guests: Number(guests) || 1 }, win) : null;
+  const q = checkIn && checkOut ? quote(config, busySet, { checkIn, checkOut, guests: Number(guests) || 1 }, win, { promo }) : null;
   const ready = q?.ok && Number(guests) > 0;
+  // If the server said prices changed for this exact stay, send its new total next time.
+  const stayKey = q?.ok ? [q.checkIn, q.checkOut, q.guests, promo?.code ?? ""].join("|") : "";
+  const serverTotal = state.errors?.expectedTotal?.startsWith(`${stayKey}|`) ? state.errors.expectedTotal.slice(stayKey.length + 1) : null;
+  const longStay = config.rules?.longStay;
 
   const waText = [
     `Hi! I'd like to book ${villaName}.`,
     checkIn && checkOut ? `Dates: ${formatDateIN(checkIn)} to ${formatDateIN(checkOut)}` : "",
     guests ? `Guests: ${guests}` : "",
     q?.ok && guests ? `Quoted total: ${formatINR(q.total)}` : "",
+    promo?.code ? `Promo code: ${promo.code}` : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -125,7 +148,7 @@ export function BookingWidget({ config, busy, win, villaName, whatsappNumber }: 
               render={(d) => {
                 const out = d < win.today || d > addDays(win.lastNight, 1);
                 const taken = busySet.has(d);
-                const rate = nightRate(config, d);
+                const rate = displayNight(config, d, busySet, win, promo);
                 const isStart = d === checkIn;
                 const isEnd = d === checkOut;
                 const inRange = checkIn && checkOut && d > checkIn && d < checkOut;
@@ -139,7 +162,7 @@ export function BookingWidget({ config, busy, win, villaName, whatsappNumber }: 
                     disabled={!selectable}
                     onClick={() => pick(d)}
                     aria-pressed={isStart || isEnd}
-                    aria-label={`${formatDay(d)}${taken ? ", booked" : showPrice ? `, ${formatINR(rate.price)} per night` : ""}`}
+                    aria-label={`${formatDay(d)}${taken ? ", booked" : showPrice ? `, ${formatINR(rate.price)} per night${rate.deal ? `, was ${formatINR(rate.full)}` : ""}` : ""}`}
                     className={[
                       "flex h-14 w-full flex-col items-center justify-center rounded-lg text-sm transition sm:h-16",
                       isStart || isEnd ? "bg-forest-800 text-cream-50" : inRange ? "bg-leaf-100 text-forest-900" : "",
@@ -149,8 +172,13 @@ export function BookingWidget({ config, busy, win, villaName, whatsappNumber }: 
                     ].join(" ")}
                   >
                     <span className="font-semibold">{Number(d.slice(8))}</span>
+                    {showPrice && rate.deal && (
+                      <span className={`text-[9px] leading-none line-through sm:text-[10px] ${isStart || isEnd ? "text-cream-200" : "text-pebble-400"}`}>{compactINR(rate.full)}</span>
+                    )}
                     {showPrice && (
-                      <span className={`text-[10px] leading-tight sm:text-xs ${isStart || isEnd ? "text-cream-100" : rate.kind === "special" ? "text-wood-700" : "text-leaf-600"}`}>
+                      <span
+                        className={`text-[10px] leading-tight sm:text-xs ${isStart || isEnd ? "text-cream-100" : rate.deal ? "font-semibold text-leaf-700" : rate.kind === "special" ? "text-wood-700" : "text-leaf-600"}`}
+                      >
                         {compactINR(rate.price)}
                       </span>
                     )}
@@ -169,7 +197,17 @@ export function BookingWidget({ config, busy, win, villaName, whatsappNumber }: 
             <span className="text-pebble-400 line-through">12</span> Booked
           </span>
           <span>Fri &amp; Sat nights are weekend rates</span>
+          {config.campaigns?.length || config.rules?.lastMinute.enabled || promo ? (
+            <span className="flex items-center gap-1.5">
+              <span className="text-pebble-400 line-through">₹9k</span> <span className="font-semibold text-leaf-700">₹8k</span> Offer price
+            </span>
+          ) : null}
         </div>
+        {longStay?.enabled && longStay.percent > 0 && (
+          <p className="mt-3 rounded-xl bg-leaf-100/70 px-4 py-2.5 text-sm text-forest-800">
+            Stay {longStay.nights} nights or more and save {longStay.percent}%.
+          </p>
+        )}
       </div>
 
       {/* Stay summary, quote and request form */}
@@ -205,6 +243,16 @@ export function BookingWidget({ config, busy, win, villaName, whatsappNumber }: 
             )}
           </div>
 
+          <PromoBox
+            value={promoInput}
+            onChange={setPromoInput}
+            onApply={() => applyPromo(promoInput)}
+            onRemove={() => (setPromo(null), setPromoInput(""), setPromoMsg(null))}
+            applied={promo}
+            message={promoMsg}
+            pending={checkingPromo}
+          />
+
           {q && !q.ok && <p className="mt-4 rounded-xl bg-wood-300/25 px-4 py-3 text-sm text-wood-700">{q.error}</p>}
           {q?.ok && <QuoteView q={q} guestsChosen={Number(guests) > 0} />}
 
@@ -232,6 +280,8 @@ export function BookingWidget({ config, busy, win, villaName, whatsappNumber }: 
             <input type="hidden" name="checkIn" value={checkIn} />
             <input type="hidden" name="checkOut" value={checkOut} />
             <input type="hidden" name="guests" value={guests} />
+            <input type="hidden" name="promoCode" value={promo?.code ?? ""} />
+            <input type="hidden" name="expectedTotal" value={serverTotal ?? (q?.ok ? q.total : "")} />
             <Field label="Your name" name="name" error={state.errors?.name}>
               <input id="name" name="name" defaultValue={state.values?.name} className="field" autoComplete="name" required maxLength={100} />
             </Field>
@@ -285,18 +335,73 @@ function QuoteView({ q, guestsChosen }: { q: Quote; guestsChosen: boolean }) {
               {l.label}
               <span className="block text-xs text-pebble-600">{l.detail}</span>
             </span>
-            <span className="font-medium text-forest-900">{formatINR(l.amount)}</span>
+            <span className={`font-medium ${l.amount < 0 ? "text-leaf-700" : "text-forest-900"}`}>{formatSignedINR(l.amount)}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-4 flex justify-between border-t border-cream-200 pt-3 text-lg font-semibold text-forest-900">
+      <p className="mt-4 flex items-baseline justify-between border-t border-cream-200 pt-3 text-lg font-semibold text-forest-900">
         <span>Total</span>
-        <span>{formatINR(q.total)}</span>
+        <span>
+          {q.discount && <span className="mr-2 text-sm font-normal text-pebble-400 line-through">{formatINR(q.totalBeforeDiscount)}</span>}
+          {formatINR(q.total)}
+        </span>
       </p>
+      {q.discount && <p className="mt-1 text-right text-sm font-medium text-leaf-700">You save {formatINR(q.discount.amount)}</p>}
       {q.securityDeposit > 0 && (
         <p className="mt-2 text-xs text-pebble-600">Plus a refundable security deposit of {formatINR(q.securityDeposit)}, returned after check-out.</p>
       )}
       {!guestsChosen && <p className="mt-2 text-sm text-wood-700">Choose the number of guests to send a request.</p>}
+    </div>
+  );
+}
+
+function PromoBox(p: {
+  value: string;
+  onChange: (v: string) => void;
+  onApply: () => void;
+  onRemove: () => void;
+  applied: CampaignRule | null;
+  message: { ok: boolean; text: string } | null;
+  pending: boolean;
+}) {
+  const [open, setOpen] = useState(!!p.value);
+  if (p.applied) {
+    return (
+      <div className="mt-4 flex items-start justify-between gap-3 rounded-xl bg-leaf-100/70 px-4 py-3 text-sm text-forest-800" role="status">
+        <span>
+          <CheckIcon className="mr-1 inline h-4 w-4 text-leaf-600" /> {p.message?.text}
+        </span>
+        <button type="button" className="shrink-0 text-pebble-600 underline" onClick={p.onRemove}>
+          Remove
+        </button>
+      </div>
+    );
+  }
+  if (!open) {
+    return (
+      <button type="button" className="mt-4 text-sm text-leaf-700 underline" onClick={() => setOpen(true)}>
+        Have a promo code?
+      </button>
+    );
+  }
+  return (
+    <div className="mt-4">
+      <label htmlFor="promo" className="label">Promo code</label>
+      <div className="flex gap-2">
+        <input
+          id="promo"
+          className="field uppercase"
+          value={p.value}
+          onChange={(e) => p.onChange(e.target.value.toUpperCase())}
+          onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), p.onApply())}
+          autoComplete="off"
+          maxLength={20}
+        />
+        <button type="button" className="btn-outline shrink-0 !px-4" onClick={p.onApply} disabled={p.pending || !p.value.trim()}>
+          {p.pending ? "Checking…" : "Apply"}
+        </button>
+      </div>
+      {p.message && !p.message.ok && <p className="mt-1.5 text-sm text-wood-700">{p.message.text}</p>}
     </div>
   );
 }
