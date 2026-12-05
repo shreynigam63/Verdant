@@ -41,6 +41,8 @@ The code is in the GitHub repository **`shreynigam63/Verdant`**. Render reads th
    - **API Key** (a long number) → `CLOUDINARY_API_KEY`
    - **API Secret** (click the eye icon to show it) → `CLOUDINARY_API_SECRET`
 
+**Your villa photos load automatically.** Your photos are already built into the website. The first time the site starts with these three Cloudinary values in place, it copies them into your Cloudinary account and fills the Gallery (with categories and descriptions). This happens within a few minutes. You can then edit, reorder or delete them in the dashboard. Deleted photos never come back.
+
 **Free plan limits:**
 - Each **photo can be up to 10 MB**. The dashboard shrinks bigger photos for you automatically.
 - Each **video can be up to 100 MB**. For longer videos, compress them first, for example with the free app *HandBrake* or by exporting at 1080p from your phone. Or upload them to YouTube and paste the link instead.
@@ -139,10 +141,10 @@ If no reply arrives within a few minutes, wait an hour and send the activation m
 ## Step 8: First things to do in your dashboard
 
 1. **Overview:** check that every item in the *Setup checklist* has a green tick. Then click **Send me a test alert**. You should get a WhatsApp message and an email within a minute.
-2. **Photos & videos:**
-   - **Upload photos:** choose a category (Rooms, Pool, Glass Room, Garden, Views), then drag your photos in. You can pick many at once.
+2. **Photos & videos:** your villa photos are already here (loaded automatically in Step 3). Check they look right, then:
+   - **Upload more photos:** choose a category (Rooms, Pool, Glass Room, Garden, Views), then drag your photos in. You can pick many at once.
    - For each photo, type a short **description** (e.g. "Infinity pool facing the mountains at sunset"). This helps Google and visually-impaired visitors.
-   - Tap **★ Use as hero** on your single best photo (or a short video). It fills the whole Home page.
+   - Tap **★ Use as hero** on your single best photo (or a short video). It fills the whole Home page. The infinity pool with the hills behind it is a great choice.
    - Drag the **⠿** handle to change the order.
    - **Videos tab:** upload a video, or paste a YouTube / Instagram Reel link.
 3. **Site settings:** check the text. In particular:

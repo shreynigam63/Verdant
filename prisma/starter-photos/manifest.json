@@ -1,0 +1,30 @@
+{
+  "_help": "Photos loaded into the gallery automatically on first deploy (see prisma/import-starter-photos.ts). Order here = order on the website. Exactly one photo may have isHero: true.",
+  "photos": [
+    {
+      "file": "garden-lawn-seating.webp",
+      "category": "garden",
+      "title": "Garden seating",
+      "alt": "Private lawn beside the villa with outdoor table and chairs, palms and flowering plants",
+      "isHero": true
+    },
+    {
+      "file": "bedroom-hill-view.webp",
+      "category": "rooms",
+      "title": "Wake up to the hills",
+      "alt": "Air-conditioned bedroom with a king bed and floor-to-ceiling windows looking out on green hills"
+    },
+    {
+      "file": "garden-lawn-mango-tree.webp",
+      "category": "garden",
+      "title": "Under the mango tree",
+      "alt": "Green lawn with a mango tree, flower beds along the wall and outdoor seating"
+    },
+    {
+      "file": "bedroom-garden-view.webp",
+      "category": "rooms",
+      "title": "Bedroom with a balcony",
+      "alt": "Bedroom with a king bed, wooden slat wall, gold floral art and a balcony overlooking trees and fields"
+    }
+  ]
+}

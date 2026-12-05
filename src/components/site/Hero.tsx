@@ -46,10 +46,10 @@ export function Hero({
         ) : (
           <div className="leaf-pattern h-full w-full" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-950/85 via-forest-950/25 to-forest-950/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-forest-950/90 via-forest-950/50 to-forest-950/30" />
       </div>
 
-      <div className="container-x relative pb-24 pt-32 sm:pb-28">
+      <div className="container-x relative pb-24 pt-32 [text-shadow:0_1px_18px_rgba(14,29,20,0.45)] sm:pb-28">
         <p className="eyebrow !text-leaf-200">Kashele · Karjat · Maharashtra</p>
         <h1 className="mt-4 max-w-3xl text-5xl leading-[1.02] sm:text-7xl lg:text-8xl">{title}</h1>
         <p className="mt-5 max-w-xl text-lg leading-relaxed text-cream-100/90 sm:text-xl">{tagline}</p>

@@ -27,6 +27,8 @@ src/app/api/health     Render health check
 src/components/site/   public UI     src/components/admin/  dashboard UI
 src/lib/               db, env, auth, settings, media queries, cloudinary, notify, validation
 prisma/schema.prisma   database tables     prisma/seed.ts  first-run data (safe to re-run)
+prisma/starter-photos/ the owner's villa photos + manifest.json (file, category, title, alt, isHero)
+prisma/import-starter-photos.ts  uploads manifest photos to Cloudinary on deploy (once each)
 src/lib/defaults.ts    starting villa details and categories (used by the seed only)
 ```
 
@@ -35,6 +37,7 @@ src/lib/defaults.ts    starting villa details and categories (used by the seed o
 - **Data helpers** (`getSettings`, `src/lib/media.ts`) call `await connection()`, so pages render per request and never at build time (the DB isn't available during the Render build).
 - **Menu items** for optional sections appear only when content exists (see `src/app/(site)/layout.tsx`).
 - **Forms** use server actions and `useActionState`. On error, return the submitted `values` and use them as `defaultValue`, because React 19 resets forms after an action.
+- **Starter photos:** the seed calls `importStarterPhotos()` on every deploy. Each photo is imported once and remembered in `AppState` (`starterPhoto:<publicId>`), so photos the owner deletes never return. If Cloudinary isn't configured, the importer skips and retries on the next deploy, and it never fails the deploy. To add a photo, drop a lowercase-dashed file into `prisma/starter-photos/` and add a manifest line. `tests/starter-photos.test.ts` checks the manifest.
 - **Secrets** come from environment variables only (`src/lib/env.ts`). Add every new one to `.env.example`, `render.yaml` (`sync: false`) and SETUP_GUIDE.md.
 - Wherever the owner reads text, keep the wording simple and non-technical.
 

@@ -119,3 +119,12 @@ model RateLimit {
   count   Int
   resetAt DateTime
 }
+
+// ---------------------------------------------------------------------------
+// Small key/value store for app bookkeeping (e.g. "starter photos imported")
+// ---------------------------------------------------------------------------
+model AppState {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

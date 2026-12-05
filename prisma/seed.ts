@@ -4,6 +4,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS } from "../src/lib/defaults";
+import { importStarterPhotos } from "./import-starter-photos";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
@@ -18,6 +19,12 @@ async function main() {
     await db.category.createMany({
       data: DEFAULT_CATEGORIES.map((c, i) => ({ ...c, sortOrder: i })),
     });
+  }
+  // Load the owner's villa photos into the gallery (only once each).
+  try {
+    await importStarterPhotos({ db });
+  } catch (e) {
+    console.warn("[starter photos] skipped:", (e as Error).message);
   }
   console.log("Seed complete.");
 }
